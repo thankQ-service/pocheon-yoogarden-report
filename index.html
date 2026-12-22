@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>포천 유식물원 캠핑장 예약 데이터 분석 리포트 (2025.12–2026.12)</title>
+<meta name="description" content="포천 유식물원 캠핑장(cseq 71) 13개월 예약·매출·채널·고객 구조와 22일 표본 예약 패턴, 실행 시뮬레이션 리포트" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+:root{
+  --ivory:#F5F4EE; --white:#FFFFFF; --forest:#1B6B4A; --forest-d:#234E3D; --forest-m:#4E9A74;
+  --ochre:#C87D20; --terra:#D95A3A; --border:#DCDED6; --ink:#141715; --muted:#5C635E;
+  --subtle:#8C938E; --slate:#9BA39E; --deep:#64748B; --card:#FFFFFF; --soft:#FAF9F4;
+  --nav-h:58px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--ivory); color:var(--ink);
+  font-family:'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.6; word-break:keep-all; overflow-x:hidden;
+  font-size:15px;
+}
+.num,.tabular{font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{margin:0; letter-spacing:-0.02em; line-height:1.25}
+p{margin:0}
+a{color:inherit; text-decoration:none}
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+
+/* ---- top nav ---- */
+.topnav{
+  position:sticky; top:0; z-index:60; background:rgba(245,244,238,.92);
+  backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--border);
+}
+.navinner{display:flex; align-items:center; justify-content:space-between; gap:16px; height:var(--nav-h)}
+.brand{font-size:13px; font-weight:700; letter-spacing:.01em; white-space:nowrap}
+.brand span{color:var(--forest)}
+.navlinks{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlink{
+  font-size:12px; font-weight:600; color:var(--muted); padding:6px 9px; border-radius:6px;
+  white-space:nowrap; transition:background .2s,color .2s; font-variant-numeric:tabular-nums;
+}
+.navlink:hover{color:var(--ink); background:#ECEAE0}
+.navlink.active{color:#fff; background:var(--forest-d)}
+.progress{position:relative; height:3px; background:transparent}
+.progress-bar{height:100%; width:0; background:linear-gradient(90deg,var(--forest) 0%,var(--ochre) 100%); transition:width .08s linear}
+
+/* ---- sections ---- */
+.sec{padding:76px 0 64px; scroll-margin-top:calc(var(--nav-h) + 12px); border-top:1px solid var(--border)}
+.sec:first-of-type{border-top:none}
+.hero{padding:64px 0 72px; background:
+  radial-gradient(1100px 480px at 85% -10%, rgba(27,107,74,.10), transparent 60%),
+  radial-gradient(700px 380px at -5% 20%, rgba(200,125,32,.09), transparent 60%);
+}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--forest); text-transform:uppercase}
+.eyebrow::before{content:''; width:22px; height:1px; background:var(--forest)}
+.sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:8px}
+.sec-num{font-size:13px; font-weight:800; color:var(--forest); font-variant-numeric:tabular-nums; letter-spacing:.04em}
+.sec-head h2{font-size:clamp(22px,3.2vw,32px); font-weight:800}
+.sec-meta{font-size:13px; color:var(--muted); margin-bottom:28px; max-width:860px}
+.sec-meta strong{color:var(--ink); font-weight:600}
+h3.block{font-size:17px; font-weight:750; margin:34px 0 12px; display:flex; align-items:center; gap:8px}
+h3.block::before{content:''; width:8px; height:8px; border-radius:2px; background:var(--forest); flex:none}
+
+/* ---- hero ---- */
+.hero h1{font-size:clamp(34px,6vw,62px); font-weight:850; letter-spacing:-0.035em; margin:14px 0 10px}
+.hero .sub{font-size:clamp(15px,1.6vw,18px); color:var(--muted); max-width:780px}
+.hero .tagline{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 30px}
+.chip{font-size:12px; font-weight:600; color:var(--muted); background:#fff; border:1px solid var(--border); border-radius:999px; padding:5px 12px}
+.kpi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+.kpi{background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px 20px 16px; display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden}
+.kpi .k-label{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.02em}
+.kpi .k-value{font-size:clamp(30px,4.1vw,44px); font-weight:850; line-height:1.08; letter-spacing:-0.03em; font-variant-numeric:tabular-nums}
+.kpi .k-value small{font-size:.42em; font-weight:700; color:var(--muted); margin-left:2px; letter-spacing:0}
+.kpi .k-sub{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+.kpi.forest .k-value{color:var(--forest)}
+.kpi.ochre .k-value{color:var(--ochre)}
+.kpi.terra .k-value{color:var(--terra)}
+.basis{font-size:12px; color:var(--muted); line-height:1.55; margin:10px 0 0; padding-left:10px; border-left:2px solid #CFD8D0}
+.basis b{font-weight:700; color:#46504A; letter-spacing:.01em}
+.basis .tag{display:inline-block; font-size:10.5px; font-weight:700; border:1px solid #C9CDBF; border-radius:4px; padding:0 5px; margin-right:4px; color:#5C635E; vertical-align:1px}
+.concl{margin-top:22px; background:var(--forest-d); color:#F3F1E7; border-radius:12px; padding:20px 24px}
+.concl .c-title{font-size:12px; letter-spacing:.1em; font-weight:700; opacity:.75; margin-bottom:8px}
+.concl ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:8px 28px}
+.concl li{font-size:14px; line-height:1.5; padding-left:14px; position:relative}
+.concl li::before{content:''; position:absolute; left:0; top:.62em; width:5px; height:5px; border-radius:50%; background:var(--ochre)}
+.concl b{color:#fff; font-weight:700}
+.scrollhint{margin-top:28px; font-size:12px; color:var(--subtle); display:flex; align-items:center; gap:8px}
+.scrollhint .line{width:1px; height:26px; background:var(--subtle); display:inline-block; animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(.2); transform-origin:top}50%{transform:scaleY(1); transform-origin:top}100%{transform:scaleY(.2); transform-origin:top}}
+
+/* ---- cards & layout ---- */
+.card{background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px 22px; position:relative}
+.card.tight{padding:16px 18px}
+.grid{display:grid; gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-7-5{grid-template-columns:7fr 5fr}
+.g-5-7{grid-template-columns:5fr 7fr}
+.g-8-4{grid-template-columns:8fr 4fr}
+.card h4{font-size:14px; font-weight:700; margin-bottom:2px}
+.card .lead{font-size:12.5px; color:var(--muted); margin-bottom:12px}
+.big{font-size:34px; font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; line-height:1.1}
+.mid{font-size:22px; font-weight:750; font-variant-numeric:tabular-nums}
+.small{font-size:12.5px; color:var(--muted)}
+.kv{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13.5px; padding:6px 0; border-bottom:1px dashed #E4E5DD}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700; font-variant-numeric:tabular-nums}
+.callout{border:1px solid #E3D3B4; background:#FCF7EC; border-radius:10px; padding:14px 18px; font-size:13.5px; line-height:1.6}
+.callout b{font-weight:750}
+.note-amber{border-color:#E3D3B4; background:#FCF7EC}
+.pill{display:inline-flex; align-items:center; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--muted); white-space:nowrap}
+.pill.f{color:var(--forest); border-color:#BFD8CB; background:#F1F8F4}
+.pill.o{color:var(--ochre); border-color:#E6D3B0; background:#FBF5E9}
+.pill.t{color:var(--terra); border-color:#EBC7BC; background:#FCF1EE}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff; align-self:start}
+table.tbl{width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums}
+.tbl th{font-weight:700; color:#5A615C; background:var(--soft); text-align:right; padding:9px 10px; border-bottom:1px solid var(--border); white-space:nowrap}
+.tbl td{text-align:right; padding:8px 10px; border-bottom:1px solid #ECEDE7; white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl th:first-child,.tbl td:first-child{text-align:left; position:sticky; left:0; background:#fff}
+.tbl th:first-child{background:var(--soft)}
+.tbl tr.total td{font-weight:800; background:#F7F6EF}
+.tbl td.l,.tbl th.l{text-align:left}
+.tbl td.wrapcell{white-space:normal; min-width:180px; text-align:left; line-height:1.5}
+.tbl tr.hl td{background:#FCF7EC}
+.tbl .muted{color:var(--subtle)}
+
+/* ---- chart primitives ---- */
+.chart{position:relative; width:100%}
+.vchart{display:flex; align-items:flex-end; gap:6px; height:260px; padding:26px 4px 0; border-bottom:1px solid var(--border)}
+.vcol{flex:1 1 0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; position:relative; cursor:default; min-width:0}
+.vcol .stack{width:80%; max-width:38px; height:var(--h); display:flex; flex-direction:column-reverse; border-radius:3px 3px 0 0; overflow:hidden; transform-origin:bottom; transform:scaleY(0); transition:transform .9s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.in .vcol .stack{transform:scaleY(1)}
+.vcol .seg{flex:1 1 0; width:100%}
+.vcol .vlabel{position:absolute; top:-21px; left:50%; transform:translateX(-50%); font-size:10.5px; font-weight:700; color:#3f4642; white-space:nowrap; font-variant-numeric:tabular-nums; opacity:0; transition:opacity .5s ease .5s}
+.in .vcol .vlabel{opacity:1}
+.vcol .vval{font-size:11px; font-weight:750; color:var(--ink); font-variant-numeric:tabular-nums; margin-top:4px}
+.vcol .xlab{font-size:10.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+.xaxis{display:flex; gap:6px; padding:4px 4px 0}
+.xaxis div{flex:1 1 0; text-align:center; font-size:10.5px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.hbars{display:flex; flex-direction:column; gap:10px}
+.hb-row{display:grid; grid-template-columns:104px 1fr 92px; align-items:center; gap:10px; font-size:12.5px}
+.hb-row .hb-lab{font-weight:600; color:#3b423e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hb-track{height:16px; background:#F0EFE8; border-radius:4px; overflow:hidden}
+.hb-fill{height:100%; width:0; border-radius:4px; transition:width .95s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.in .hb-fill{width:var(--w)}
+.hb-val{text-align:right; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.hb-val small{font-weight:500; color:var(--muted); margin-left:4px}
+.legend{display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); margin-top:10px}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px}
+.legend .lg{cursor:default}
+
+/* svg donut */
+.donut-wrap{display:flex; align-items:center; gap:24px; flex-wrap:wrap}
+.donut{width:220px; height:220px; flex:none}
+.donut .track{fill:none; stroke:#EFEEE6; stroke-width:26}
+.donut .seg{fill:none; stroke-width:26; transition:opacity .2s}
+.donut .seg:hover{opacity:.82}
+.donut-center{font-variant-numeric:tabular-nums}
+.dseg-list{display:flex; flex-direction:column; gap:12px; flex:1; min-width:200px}
+#tip{position:fixed; z-index:99; background:#1b1f1c; color:#fff; padding:8px 11px; border-radius:8px; font-size:12px; line-height:1.5; pointer-events:none; opacity:0; transition:opacity .12s; max-width:280px; box-shadow:0 6px 18px rgba(0,0,0,.18); font-variant-numeric:tabular-nums}
+#tip.show{opacity:1}
+
+/* reveal */
+[data-reveal]{opacity:0; transform:translateY(16px); transition:opacity .7s cubic-bezier(.16,1,.3,1) var(--d,0s), transform .7s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+[data-reveal].in{opacity:1; transform:none}
+
+/* segmented bar */
+.segbar{display:flex; height:46px; border-radius:8px; overflow:hidden; font-size:12px; font-weight:700; color:#fff}
+.segbar > div{display:flex; align-items:center; justify-content:center; width:0; transition:width .95s cubic-bezier(.16,1,.3,1) var(--d,0s); white-space:nowrap; overflow:hidden}
+.in .segbar > div{width:var(--w)}
+.segbar-legend{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; font-size:12.5px}
+
+/* slider */
+.sliderbox{display:flex; flex-direction:column; gap:14px}
+.slider-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.slider-val{font-size:36px; font-weight:850; color:var(--ochre); font-variant-numeric:tabular-nums; letter-spacing:-0.02em}
+input[type=range]{width:100%; accent-color:var(--forest); height:28px}
+.range-ticks{display:flex; justify-content:space-between; font-size:11px; color:var(--subtle); font-variant-numeric:tabular-nums}
+.quick{display:flex; gap:8px; flex-wrap:wrap}
+.quick button{font:inherit; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--ink); cursor:pointer; font-variant-numeric:tabular-nums; transition:background .15s,color .15s}
+.quick button:hover{background:#EFEEE6}
+.quick button.on{background:var(--forest-d); color:#fff; border-color:var(--forest-d)}
+.mixbar{display:flex; height:34px; border-radius:8px; overflow:hidden; font-size:11px; font-weight:700; color:#fff}
+.mixbar > div{display:flex; align-items:center; justify-content:center; transition:width .6s cubic-bezier(.16,1,.3,1); white-space:nowrap; overflow:hidden}
+
+/* action cards */
+.actions{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+.action{background:#fff; border:1px solid var(--border); border-radius:12px; padding:18px 20px; display:flex; flex-direction:column; gap:8px}
+.action .a-no{font-size:12px; font-weight:800; color:var(--forest); letter-spacing:.04em}
+.action h4{font-size:15.5px; font-weight:800}
+.action p{font-size:13px; color:var(--muted); line-height:1.6}
+.action .ev{font-size:12px; color:var(--forest-d); background:#F1F6F2; border-left:2px solid var(--forest); padding:6px 9px; border-radius:0 6px 6px 0; font-variant-numeric:tabular-nums}
+.actions .action:last-child:nth-child(odd){grid-column:1 / -1}
+footer{padding:40px 0 56px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; line-height:1.7}
+footer h4{font-size:12px; letter-spacing:.08em; color:var(--ink); margin-bottom:6px}
+footer ul{margin:0 0 14px; padding-left:16px}
+
+@media (max-width:980px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-7-5,.g-5-7,.g-8-4{grid-template-columns:1fr}
+  .concl ul{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .sec{padding:56px 0 48px}
+  .kpi-grid,.g2,.g3,.g4,.actions{grid-template-columns:1fr}
+  .brand{font-size:12px}
+  .hb-row{grid-template-columns:84px 1fr 78px}
+  .vchart{height:210px; gap:3px}
+  .vcol .vlabel{display:none}
+  .xaxis div{font-size:9px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  [data-reveal]{opacity:1; transform:none}
+  .vcol .stack{transform:none}
+  .hb-fill{width:var(--w)}
+  .segbar > div{width:var(--w)}
+  .vcol .vlabel{opacity:1}
+}
+@media print{
+  .topnav,#tip,.scrollhint{display:none !important}
+  body{background:#fff}
+  .sec{break-inside:avoid-page}
+  [data-reveal]{opacity:1 !important; transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" id="topnav" aria-label="섹션 이동">
+  <div class="wrap navinner">
+    <div class="brand">포천 유식물원 캠핑장 <span>· 예약 데이터 분석</span></div>
+    <div class="navlinks" id="navlinks">
+      <a class="navlink" href="#s00">00 표지</a>
+      <a class="navlink" href="#s01">01 실적·기준</a>
+      <a class="navlink" href="#s02">02 월별 13개월</a>
+      <a class="navlink" href="#s03">03 채널</a>
+      <a class="navlink" href="#s04">04 포천 비교</a>
+      <a class="navlink" href="#s05">05 신규·단골</a>
+      <a class="navlink" href="#s06">06 예약 패턴</a>
+      <a class="navlink" href="#s07">07 인사이트·시뮬레이션</a>
+    </div>
+  </div>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+</nav>
+
+<div id="tip" role="tooltip"></div>
+
+<main>
+
+<!-- ================= 00 ================= -->
+<section class="sec hero" id="s00">
+  <div class="wrap">
+    <div class="eyebrow">2025.12 – 2026.12 · 13개월 · 관리자 통계 mng.camperstory.com</div>
+    <h1>포천 유식물원 캠핑장<br/>예약 데이터 분석 리포트</h1>
+    <p class="sub">13개월 실적·채널·고객 구조를 기준까지 풀어 쓰고, 22일 표본 371건으로 예약 패턴(신청 시각·리드타임·구역·숙박)을 처음 집계했습니다. 마지막 장에는 채널 전환·예약률 개선 시뮬레이션과 실행 액션 5가지를 담았습니다.</p>
+    <div class="tagline">
+      <span class="chip">수집·작성 2026-12-22</span>
+      <span class="chip">입실일 기준(별도 표기 외)</span>
+      <span class="chip">2026-12는 22일까지 월중</span>
+      <span class="chip">추정·시뮬레이션은 그렇게 표기</span>
+    </div>
+
+    <div class="kpi-grid" data-reveal>
+      <div class="kpi forest">
+        <div class="k-label">네이버 경유 비중</div>
+        <div class="k-value"><span data-target="83.0" data-dec="1">83.0</span><small>%</small></div>
+        <div class="k-sub">2,749건 · 2.51억원 (250,552,000원)</div>
+        <p class="basis"><b>기준</b> 13개월(2025.12–2026.12) 입실일 기준 채널별 건수 ÷ 총 3,314건 · <b>출처</b> 캠핑장별 통계(stat_camp)</p>
+      </div>
+      <div class="kpi">
+        <div class="k-label">예약 건수 · 매출</div>
+        <div class="k-value"><span data-target="3314">3,314</span><small>건</small></div>
+        <div class="k-sub"><span data-target="3.07" data-dec="2">3.07</span>억원 · 건당 평균 92,487원</div>
+        <p class="basis"><b>기준</b> 입실일 기준 13개월 합계, 2026-12는 12/22까지 · <b>출처</b> 캠핑장별 통계(stat_camp.asp?ser_campseq=71)</p>
+      </div>
+      <div class="kpi">
+        <div class="k-label">단골(재방문 + VIP) 비중</div>
+        <div class="k-value"><span data-target="50.2" data-dec="1">50.2</span><small>%</small></div>
+        <div class="k-sub">1,611명 / 캠퍼 3,212명 (신규 1,601명)</div>
+        <p class="basis"><b>기준</b> 13개월 캠퍼(예약 유입) 수 기준 고객 구분 · <b>출처</b> 캠핑장별 통계 신규고객·재방문·VIP</p>
+      </div>
+      <div class="kpi ochre">
+        <div class="k-label">예약율 (관리자 페이지 값)</div>
+        <div class="k-value"><span data-target="12.1" data-dec="1">12.1</span><small>%</small></div>
+        <div class="k-sub">총예약수 5,322 ÷ 총사이트수 43,834</div>
+        <p class="basis"><b>기준</b> 2025.12–2026.12 합계행, 예약율 = 총예약수 ÷ 총사이트수(13개월 월별 일치 확인) · <b>출처</b> 예약율·신규유입(site_res_cnt) · 기준 정의는 01장에서 해부</p>
+      </div>
+      <div class="kpi">
+        <div class="k-label">신규유입 (관리자 페이지 값)</div>
+        <div class="k-value"><span data-target="1863">1,863</span><small>명</small></div>
+        <div class="k-sub">13개월 합계 · stat_camp 신규 고객 1,601명과는 별개 지표</div>
+        <p class="basis"><b>기준·출처</b> 예약율·신규유입(site_res_cnt) 합계행(월별 합 = 1,863). 화면에 정의 설명 없음 → 01장에 근거와 추정을 분리 표기</p>
+      </div>
+      <div class="kpi forest">
+        <div class="k-label">예약 패턴 표본</div>
+        <div class="k-value"><span data-target="371">371</span><small>건</small></div>
+        <div class="k-sub">22일 표본 · 신청일(등록일) 기준 · 2026-03~12</div>
+        <p class="basis"><b>기준</b> 예약목록(res_list)을 등록일 하루 단위로 22일 조회(성수기·비수기·매월 10일 혼합) · <b>출처</b> 예약관리 목록 · 표본일은 06장에 전체 표기</p>
+      </div>
+    </div>
+
+    <div class="concl" data-reveal>
+      <div class="c-title">한 줄 결론</div>
+      <ul>
+        <li><b>네이버 83.0%</b> 집중 (2,749건·2.51억) — 땡큐캠핑 12.4%(412건·4,038만), 홈페이지 4.6%(153건·1,557만)</li>
+        <li><b>5월 602건·10월 565건</b> 쌍봉 성수기, 저점은 1월 107·7월 120·8월 136·11월 159건</li>
+        <li><b>단골 50.2%</b> — 비수기엔 11월 60.9%·12월 66.1%로 단골이 신규보다 크다</li>
+        <li><b>22일 표본 371건</b>: 신청은 12시·9시·20시에 몰리고, 리드타임 중앙값 7일, 입실은 61.7%가 토요일</li>
+      </ul>
+    </div>
+
+    <div class="scrollhint"><span class="line"></span>아래로 스크롤 — 섹션마다 차트와 숫자가 올라옵니다</div>
+  </div>
+</section>
+
+<!-- ================= 01 ================= -->
+<section class="sec" id="s01">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><h2>기본 실적 · 숫자 기준 해부</h2></div>
+    <p class="sec-meta">“예약율 12.1%”, “예약 5,320(→5,322)”, “신규유입 1,862(→1,863)명”이 <strong>무엇을 세고 무엇을 나눈 값인지</strong> 관리자 화면에서 확인한 계산 근거와 함께 정리했습니다. 화면에 정의 문구가 없는 항목은 <span class="pill o">추정</span>으로 표시했습니다.</p>
+
+    <h3 class="block">① 13개월 실적 — 입실일 기준</h3>
+    <div class="grid g3" data-reveal>
+      <div class="card">
+        <h4>총 예약(예약건)</h4>
+        <div class="lead">입실일 기준 · 2025.12–2026.12</div>
+        <div class="big"><span data-target="3314">3,314</span> 건</div>
+        <div class="kv"><span class="k">2026-12(22일까지)</span><span class="v">60건</span></div>
+        <div class="kv"><span class="k">최다 월</span><span class="v">2026-05 · 602건</span></div>
+      </div>
+      <div class="card">
+        <h4>총 매출(예약금액 합)</h4>
+        <div class="lead">입실일 기준 · 2025.12–2026.12</div>
+        <div class="big" style="color:var(--forest)"><span data-target="306503001">306,503,001</span> 원</div>
+        <div class="kv"><span class="k">최다 월</span><span class="v">2026-05 · 60,902,000원</span></div>
+        <div class="kv"><span class="k">최저 월</span><span class="v">2026-12(월중) · 5,034,001원</span></div>
+      </div>
+      <div class="card">
+        <h4>건당 평균 금액</h4>
+        <div class="lead">총매출 ÷ 총예약건</div>
+        <div class="big"><span data-target="92487">92,487</span> 원</div>
+        <div class="kv"><span class="k">최고 월 평균</span><span class="v">2026-08 · 115,912원</span></div>
+        <div class="kv"><span class="k">최저 월 평균</span><span class="v">2026-03 · 73,432원</span></div>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 입실일 기준 월별 합계(캠핑장별 통계 stat_camp.asp?ser_campseq=71, 예약일 기준)</p>
+
+    <h3 class="block">② 예약율 12.1% — 무엇을 무엇으로 나눈 값인가</h3>
+    <div class="grid g-7-5" data-reveal>
+      <div class="card">
+        <h4>공식 카드 — 화면 숫자를 그대로 계산</h4>
+        <div class="lead">관리자 “예약율 / 신규유입” 페이지 합계행 (2025.12–2026.12)</div>
+        <div class="segbar" style="height:36px; background:#F0EFE8; border:1px solid var(--border)">
+          <div style="--w:12.1%; background:var(--forest); color:#fff; font-size:12px">12.1%</div>
+        </div>
+        <div class="grid g3" style="margin-top:14px">
+          <div><div class="small">총예약수</div><div class="mid">5,322 <span class="small">개</span></div></div>
+          <div><div class="small">총사이트수</div><div class="mid">43,834 <span class="small">개</span></div></div>
+          <div><div class="small">5,322 ÷ 43,834</div><div class="mid" style="color:var(--forest)">12.13% → 12.1%</div></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="kv"><span class="k">2025.12 검증</span><span class="v">466 ÷ 3,576 = 13.0%</span></div>
+          <div class="kv"><span class="k">2026.05 검증</span><span class="v">831 ÷ 3,626 = 22.9%</span></div>
+          <div class="kv"><span class="k">2026.10 검증</span><span class="v">830 ÷ 3,508 = 23.7%</span></div>
+          <div class="kv"><span class="k">2026.12 검증</span><span class="v">637 ÷ 3,644 = 17.5%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>숫자 읽는 법</h4>
+        <div class="lead">확인된 사실과 추정을 구분했습니다</div>
+        <div class="kv"><span class="k"><span class="pill f">확인</span> 계산식</span><span class="v">월별 13개월 전부 일치</span></div>
+        <div class="kv"><span class="k"><span class="pill f">확인</span> 단위</span><span class="v">개(사이트) · % · 명</span></div>
+        <div class="kv"><span class="k"><span class="pill o">추정</span> 총사이트수</span><span class="v">월 일수로 나누면 하루 89.8~117.5개</span></div>
+        <div class="kv"><span class="k"><span class="pill o">추정</span> 총예약수</span><span class="v">stat_camp 3,314건의 1.61배(취소 포함 추정)</span></div>
+        <div class="kv"><span class="k"><span class="pill t">주의</span> 2026.12</span><span class="v">637개 vs stat_camp 60건(10.6배) — 진행 중인 달</span></div>
+      </div>
+    </div>
+    <p class="basis"><b>확인 근거</b> site_res_cnt.asp?campseq=71&amp;res_mon=2025-12&amp;res_emon=2026-12 (2026-12-22 재조회: 총예약 5,322 · 신규유입 1,863 — 같은 날 오전 조회 5,320·1,862에서 실시간 +2/+1). <b>정의 문구 없음</b>: 화면에 설명·툴팁이 없고 도움말 페이지(/help/help.asp)는 404. 아래 해석은 숫자에서 산술로 확인한 범위까지입니다.</p>
+    <div class="callout note-amber" style="margin-top:12px" data-reveal>
+      <b>총사이트수 43,834개는 “사이트 × 박” 공급량으로 보입니다(추정).</b> 43,834 ÷ 396일 = 하루 약 110.7개이고, 월별로는 2026.09 89.8개/일 ~ 2026.12 117.5개/일로 달라 그 달 운영 사이트가 달라지는 구조입니다. 즉 예약율 12.1%는 “예약(개) ÷ 공급 사이트·박(개)” 비율로, <b>예약 1건이 사이트 1개를 1박 사용한다고 단순 가정한 건수 기준 지표</b>입니다. 실제 평균 숙박은 1.18박(22일 표본)이라 객실 점유율(매출 기준)과는 다릅니다.
+    </div>
+
+    <h3 class="block">③ 신규유입 1,863명 — 어디 기준인가</h3>
+    <div class="grid g-5-7" data-reveal>
+      <div class="card">
+        <h4>신규유입</h4>
+        <div class="lead">예약율·신규유입 페이지 · 13개월 합계</div>
+        <div class="big"><span data-target="1863">1,863</span> 명</div>
+        <div class="kv"><span class="k">월별 최다</span><span class="v">2026-09 · 394명</span></div>
+        <div class="kv"><span class="k">월별 최소</span><span class="v">2026-12 · 22명</span></div>
+        <div class="kv"><span class="k">오전 조회값</span><span class="v">1,862명 (실시간 +1)</span></div>
+      </div>
+      <div class="card">
+        <h4>stat_camp “신규 고객” 1,601명과 무엇이 다른가</h4>
+        <div class="lead">두 지표는 같은 ‘신규’라도 모집단이 다릅니다</div>
+        <div class="kv"><span class="k">신규유입 (site_res_cnt)</span><span class="v">1,863명</span></div>
+        <div class="kv"><span class="k">신규 고객 (stat_camp · 입실 기준)</span><span class="v">1,601명 (캠퍼 3,212명의 49.8%)</span></div>
+        <div class="kv"><span class="k">2026-09 비교</span><span class="v">신규유입 394명 vs 신규 고객 180명</span></div>
+        <div class="kv"><span class="k">2026-04 비교</span><span class="v">신규유입 303명 vs 신규 고객 158명</span></div>
+      </div>
+    </div>
+    <p class="basis"><b>확인된 사실</b> ① 값은 13개월 월별 합계와 정확히 일치(1,863명) ② stat_camp의 신규 고객(입실·캠퍼 기준 1,601명)과 숫자·월별 분포가 모두 달라 <b>별개 지표</b> ③ 화면 어디에도 “네이버 포함 여부·회원 구분”을 밝힌 문구가 없음(도움말 404). <b>추정</b> 월별 분포가 신청(유입)이 몰리는 3·4·9·10월에 크게 튀므로 “그 달 유입(신청) 기준 신규 고객”으로 보이나, 땡큐 회원만을 세는지 네이버 포함인지는 확인 불가 — <b>정의 확인 필요</b>.</p>
+
+    <h3 class="block">④ 같은 캠핑장인데 페이지마다 숫자가 다르다 — 원천별 기준 비교</h3>
+    <div class="tbl-wrap" data-reveal>
+      <table class="tbl">
+        <thead><tr><th>화면(파일)</th><th>날짜 기준</th><th>기간</th><th>예약</th><th>금액</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>캠핑장별 통계 <span class="muted">stat_camp</span></td><td>입실일(오늘 이전 입실분)</td><td>2025.12–2026.12</td><td>3,314건</td><td>306,503,001원</td><td class="wrapcell">2027-01 조회 = 0건 → 미래 입실분 미포함 확인</td></tr>
+          <tr><td>예약율·신규유입 <span class="muted">site_res_cnt</span></td><td>화면 미표기(합계행)</td><td>2025.12–2026.12</td><td>5,322개</td><td class="muted">—</td><td class="wrapcell">신규유입 1,863명 · 정의 문구 없음</td></tr>
+          <tr><td>월별예약현황 <span class="muted">res_mon_list</span></td><td>신청월</td><td>2025.12–2026.12</td><td>3,288건</td><td>305,826,001원</td><td class="wrapcell">오픈일자 “매월10일 (2개월)”</td></tr>
+          <tr><td>예약취소관리 <span class="muted">res_cancel_list</span></td><td>신청일자</td><td>2025.12.01–2026.12.22</td><td>전체 5,164건 · 완료 3,191건(62%) · 취소 63건(1%)</td><td class="muted">—</td><td class="wrapcell">재예약 4건 · 부정예약 0% · 완료+취소 ≠ 100%</td></tr>
+          <tr class="hl"><td>예약목록 표본 <span class="muted">res_list</span></td><td>신청일(등록일) 22일</td><td>2026-03~12 중 22일</td><td>371건</td><td>34,601,000원</td><td class="wrapcell">완료 247건 · 취소계열 124건 · 평균 93,264원</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="basis"><b>기준</b> 각 화면을 2026-12-22에 직접 조회한 값 그대로. <b>예약취소관리</b>는 화면 안내가 “땡큐캠핑 예약건 중”이나 표의 전체건수 5,164건이 13개월 땡큐 412건보다 커서 <b>전체 채널 기준이 섞인 표</b>로 보입니다(확인 필요). 완료 3,191건은 stat_camp 3,314건과 날짜 기준이 비슷해 보이는 규모입니다.</p>
+    <div class="callout" style="margin-top:12px" data-reveal>
+      <b>“1건 차이”도 해명됐습니다.</b> 이전 조회에서는 2026-12 채널 합계가 6+53+0 = 59건으로 총계 60건과 1건 어긋났는데, 12-22 오후 재조회에서 <b>2026-12 홈페이지 1건(금액 1원)</b>이 추가되어 6+53+1 = 60건, 금액도 548,000 + 4,486,000 + 1 = 5,034,001원으로 총계와 일치합니다. 13개월 합계도 네이버 2,749 + 땡큐 412 + 홈페이지 153 = 3,314건, 금액 250,552,000 + 40,379,000 + 15,572,001 = 306,503,001원으로 맞습니다. (1원 건은 화면 값 그대로이며 테스트·관리자 예약으로 보이나 확인 필요.)
+    </div>
+
+    <h3 class="block">⑤ 예약율·신규유입 월별 값 (site_res_cnt)</h3>
+    <div class="tbl-wrap" data-reveal>
+      <table class="tbl" id="siteTable"><thead><tr><th>기간</th><th>총사이트수(개)</th><th>총예약수(개)</th><th>예약율</th><th>신규유입(명)</th><th>하루 평균 사이트(개/일)</th></tr></thead><tbody id="siteRows"></tbody></table>
+    </div>
+    <p class="basis"><b>기준·출처</b> site_res_cnt.asp?campseq=71&amp;res_mon=2025-12&amp;res_emon=2026-12 결과표 그대로(합계행 43,834 / 5,322 / 12.1% / 1,863). 하루 평균 사이트 = 총사이트수 ÷ 해당 월 일수(계산).</p>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="sec" id="s02">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><h2>13개월 월별 추이 — 어디로 몇 건 들어갔는가</h2></div>
+    <p class="sec-meta">2025.12 ~ 2026.12 <strong>13개월 전체</strong>를 월별 × 채널(네이버 · 땡큐캠핑 · 홈페이지) 스택으로 담았습니다. 막대 위에 마우스를 올리면 월별 건수·매출이 보이고, 아래 표에 모든 숫자를 넣었습니다.</p>
+
+    <div class="card" data-reveal>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap">
+        <h4>월별 예약 건수 × 채널 (입실일 기준 · 13개월)</h4>
+        <div class="legend">
+          <span class="lg"><i style="background:var(--forest)"></i>네이버</span>
+          <span class="lg"><i style="background:var(--ochre)"></i>땡큐캠핑</span>
+          <span class="lg"><i style="background:var(--slate)"></i>홈페이지</span>
+        </div>
+      </div>
+      <div class="chart" id="chartMonthly"></div>
+    </div>
+    <p class="basis"><b>기준</b> 입실일 기준 · 2026-12는 12/22까지 월중(60건) · 막대 높이는 월 합계 건수(최대 602건 기준) · <b>출처</b> 캠핑장별 통계(stat_camp) 월별 조회</p>
+
+    <h3 class="block">월별 상세 표 — 건수 · 매출 · 채널 · 고객 구분</h3>
+    <div class="tbl-wrap" data-reveal>
+      <table class="tbl" id="monthTable">
+        <thead><tr>
+          <th>월</th><th>예약</th><th>매출(원)</th><th>건당 평균</th><th>캠퍼</th>
+          <th>신규</th><th>재방문</th><th>VIP</th>
+          <th>네이버 건</th><th>네이버 금액</th>
+          <th>땡큐 건</th><th>땡큐 금액</th>
+          <th>홈페이지 건</th><th>홈페이지 금액</th>
+        </tr></thead>
+        <tbody id="monthRows"></tbody>
+      </table>
+    </div>
+    <p class="basis"><b>기준</b> 입실일 기준(stat_camp) · 2026-12는 월중 · 합계행 네이버 2,749건·250,552,000원 / 땡큐 412건·40,379,000원 / 홈페이지 153건·15,572,001원(12월 홈페이지 1건·1원 포함)</p>
+
+    <h3 class="block">참고 — 신청월 기준 (월별예약현황)</h3>
+    <div class="grid g-7-5" data-reveal>
+      <div class="tbl-wrap">
+        <table class="tbl" id="shinTable"><thead><tr><th>신청월</th><th>총예약건수</th><th>총예약금액(원)</th></tr></thead><tbody id="shinRows"></tbody></table>
+      </div>
+      <div class="card">
+        <h4>입실일 vs 신청월, 왜 다를까</h4>
+        <p class="small" style="line-height:1.7">캠핑장은 <b>매월 10일 2개월 선예약</b>으로 열립니다(월별예약현황 오픈일자 “매월10일 (2개월)”). 그래서 <b>신청</b>은 3·4·9·10월(각 320·499·522·354건)에 몰리고, <b>입실</b>은 5월(602건)·10월(565건)에 몰리는 ‘2개월 시차 구조’가 보입니다.<br/><br/>13개월 신청 기준 합계는 <b>3,288건 · 305,826,001원</b>으로, 입실 기준(3,314건 · 306,503,001원)과 기간 경계(기간 밖 입실분 포함·기간 내 입실 아닌 신청) 때문에 조금 다릅니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준·출처</b> 월별예약현황(res_mon_list.asp, 신청일 기준) [71] 포천 유식물원 캠핑장 행의 ‘총예약건수·총예약금액’ 열 · 2026-12는 12/22까지 신청분</p>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="sec" id="s03">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><h2>예약 채널 비중 — 네이버 83.0%는 몇 건인가</h2></div>
+    <p class="sec-meta">13개월 3,314건을 채널로 나누면 <strong>네이버 2,749건(83.0%) · 2.51억원</strong>, 땡큐캠핑 412건(12.4%) · 4,038만원, 홈페이지 153건(4.6%) · 1,557만원입니다. 채널별 교차(신규/재방문)는 관리자 화면에 없어, 22일 표본으로 본 교차만 별도 표에 담았습니다.</p>
+
+    <div class="grid g-5-7" data-reveal>
+      <div class="card">
+        <h4>채널 비중 (건수 기준)</h4>
+        <div class="donut-wrap">
+          <svg class="donut" id="donutChannel" viewBox="0 0 220 220" role="img" aria-label="채널별 예약 비중 도넛 차트">
+            <circle class="track" cx="110" cy="110" r="78"></circle>
+          </svg>
+        </div>
+        <p class="basis"><b>기준</b> 13개월 입실일 기준 총 3,314건</p>
+      </div>
+      <div class="card">
+        <h4>채널별 정리 — 몇 건 · 몇 % · 얼마</h4>
+        <div class="dseg-list" id="channelCards"></div>
+        <div class="hbars" id="channelBars" style="margin-top:14px"></div>
+        <p class="basis"><b>기준·출처</b> 캠핑장별 통계(stat_camp) 13개월 합계 · 건당 평균 = 금액 ÷ 건수(계산)</p>
+      </div>
+    </div>
+
+    <h3 class="block">22일 표본으로 본 채널별 상태 (참고)</h3>
+    <div class="grid g2" data-reveal>
+      <div class="card">
+        <h4>표본 채널 분포 371건</h4>
+        <div class="hbars" id="sampleChannelBars"></div>
+        <p class="basis"><b>기준</b> 예약목록 22일 표본(신청일) · 13개월 통계(네이버 83.0%·땡큐 12.4%·홈페이지 4.6%)와 비슷한 네이버 81.4%·땡큐 15.6%·관리자 3.0%. ‘관리자’는 예약목록 신청경로가 관리자인 건(앱·홈페이지와 별개)</p>
+      </div>
+      <div class="card">
+        <h4>표본 채널 × 상태(예약완료 / 취소계열)</h4>
+        <div class="tbl-wrap" style="border:none">
+          <table class="tbl">
+            <thead><tr><th>채널</th><th>전체</th><th>완료</th><th>취소계열</th><th>취소 비율</th></tr></thead>
+            <tbody id="sampleChannelStatus"></tbody>
+          </table>
+        </div>
+        <p class="basis"><b>기준</b> 22일 표본 371건 · 취소계열 = 예약취소·예약취소A/D/E·환불 상태 행(같은 고객의 취소 후 재신청이 함께 잡혀 중복 가능) · 소표본</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px" data-reveal>
+      <b>채널 × 신규/재방문 교차표는 만들 수 없었습니다.</b> 캠핑장별 통계(stat_camp)의 필터는 <b>“사이트구분(오토캠핑·글램핑·펜션)” 1개</b>뿐이며 채널 필터는 없습니다. 고객 구분(신규·재방문·VIP)은 채널과 분리된 월별 합계로만 표시되고, 예약목록(res_list)에는 고객 이력 구분 필드가 없습니다. 대신 05장에서 22일 표본의 ‘동일 번호 반복 예약’만 참고로 제시했습니다.
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 ================= -->
+<section class="sec" id="s04">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><h2>포천 지역 비교 · 다른 캠핑장 1박 요금</h2></div>
+    <p class="sec-meta">2026년 11월 <strong>신청일 기준</strong> 포천 지역 캠핑장 실적(월별예약현황 엑셀)에, 공개 웹·고캠핑·땡큐캠핑에서 확인한 <strong>1박 요금</strong>을 기준일과 함께 붙였습니다.</p>
+
+    <div class="grid g-8-4" data-reveal>
+      <div class="card">
+        <h4>2026-11 신청 건수 — 포천 유식물원이 2위 대비 15.1배</h4>
+        <div class="hbars" id="pocheonBars"></div>
+        <p class="basis"><b>기준</b> 월별예약현황 (2026-11).xls · 상호명에 ‘포천’이 포함된 캠핑장만(주소 기준 전수 아님) · 신청일 기준</p>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center">
+        <div class="small">압도적 1위</div>
+        <div class="big" style="color:var(--forest)"><span data-target="181">181</span>건</div>
+        <div class="kv"><span class="k">2위(포천계곡) 건수</span><span class="v">12건</span></div>
+        <div class="kv"><span class="k">배수</span><span class="v">15.1배</span></div>
+        <div class="kv"><span class="k">건당 평균</span><span class="v">75,735원</span></div>
+      </div>
+    </div>
+
+    <h3 class="block">포천 지역 캠핑장 비교 — 실적 + 1박 요금</h3>
+    <div class="tbl-wrap" data-reveal>
+      <table class="tbl">
+        <thead><tr>
+          <th>캠핑장 (cseq)</th><th>11월 신청</th><th>11월 신청 금액</th><th>건당 평균</th><th class="l">1박 요금 (기준일 · 출처)</th>
+        </tr></thead>
+        <tbody>
+          <tr class="hl">
+            <td><b>포천 유식물원 캠핑장</b> (71)</td><td>181건</td><td>13,708,000원</td><td>75,735원</td>
+            <td class="wrapcell">오토캠핑존 1박 <b>50,000~60,000원</b> · 2박 100,000~120,000원 (관리자 예약목록 표본, 2026-12)<br/>돈키호테 글램핑 1박 <b>139,000원~</b> (같은 표본)<br/>고캠핑 참고: 일반 35,000원 · 글램핑 평상시 69,000~149,000원</td>
+          </tr>
+          <tr>
+            <td>포천계곡캠핑장 (3156)</td><td>12건</td><td>160,000원</td><td>13,333원 <span class="pill t">이상치 주의</span></td>
+            <td class="wrapcell">일반캠핑 평상시 <b>30,000원</b> · 성수기 40,000원 <span class="muted">(고캠핑 2026-07-13)</span></td>
+          </tr>
+          <tr>
+            <td>포천 다호캠핑장 (17662)</td><td>9건</td><td>1,750,000원</td><td>194,444원</td>
+            <td class="wrapcell">오토/데크 참고 <b>80,000원</b> <span class="muted">(배배캠핑 2026-08-15 · 카라반·연박 포함으로 건당 평균 상승)</span></td>
+          </tr>
+          <tr>
+            <td>더 클래식IN포천 (4125)</td><td>9건</td><td>1,454,000원</td><td>161,556원</td>
+            <td class="wrapcell">글램핑·카라반 주중 <b>140,000원~</b> · 주말 340,000원~ <span class="muted">(후기 참고 2025-03)</span></td>
+          </tr>
+          <tr>
+            <td>포천 롯지 카라반 캠핑장 (15338)</td><td>1건</td><td>149,000원</td><td>149,000원</td>
+            <td class="wrapcell">카라반 평일 <b>99,000원~</b> · 주말 119,000원~ <span class="muted">(땡큐캠핑 2026-11-29)</span><br/>고캠핑: 평상시 주중 109,000원 · 주말 189,000~249,000원</td>
+          </tr>
+          <tr>
+            <td>클럽레스피아 in 포천백운 (4121)</td><td>1건</td><td>128,000원</td><td>128,000원</td>
+            <td class="wrapcell">글램핑 <b>59,000~69,000원</b> · 카라반 59,000~79,000원 <span class="muted">(K-TRIP 2026-10-08)</span><br/>최저가 플랫폼 48,000~68,000원</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="basis"><b>실적 기준</b> 2026-11 신청일 기준 월별예약현황 엑셀(상호명 ‘포천’ 포함 캠핑장) · <b>요금 기준</b> 각 행에 표기한 기준일의 공개 요금(고캠핑 · 배배캠핑 · K-TRIP · 땡큐캠핑) 및 관리자 예약목록 표본(2026-12). 요금은 사이트·시즌·객실형에 따라 다르며 캠핑장 공지 시점에 따라 변동될 수 있습니다.</p>
+    <div class="callout" style="margin-top:12px" data-reveal>
+      <b>읽는 포인트.</b> 유식물원의 강점은 <b>오토캠핑 1박 5~6만원대의 가격대</b>와 압도적 예약량입니다. 다호캠핑장(194,444원)·더 클래식IN포천(161,556원)·포천 롯지 카라반(149,000원)·클럽레스피아(128,000원)는 글램핑·카라반 중심이라 객단가가 높습니다. 유식물원도 <b>돈키호테·스페셜 글램핑(1박 99,000~145,000원대)과 펜션(평균 13~16만원)</b>이 있어, ‘가성비 오토캠핑 + 프리미엄 객실’ 이중 구조로 보입니다(04장 구역별 표 참조).
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 ================= -->
+<section class="sec" id="s05">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><h2>신규 vs 단골 심층 — 누가 몇 건·몇 %인가</h2></div>
+    <p class="sec-meta">13개월 캠퍼(예약 유입) 3,212명 기준 <strong>신규 1,601명(49.8%) · 재방문 878명(27.3%) · VIP 733명(22.8%)</strong> → 단골(재방문+VIP) 50.2%. 월별로는 비수기에 단골 비중이 커지고 성수기에 신규가 커집니다(11월 60.9% · 12월 66.1% vs 10월 42.8% · 5월 45.6%).</p>
+
+    <div class="grid g3" data-reveal>
+      <div class="card">
+        <h4>신규</h4><div class="lead">13개월 캠퍼 기준</div>
+        <div class="big"><span data-target="1601">1,601</span> 명</div>
+        <div class="kv"><span class="k">비중</span><span class="v">49.8%</span></div>
+        <div class="kv"><span class="k">성수기 신규 비중</span><span class="v">5월 54.4% · 10월 57.2%</span></div>
+      </div>
+      <div class="card">
+        <h4>재방문 (2~3회)</h4><div class="lead">13개월 캠퍼 기준</div>
+        <div class="big" style="color:var(--forest-m)"><span data-target="878">878</span> 명</div>
+        <div class="kv"><span class="k">비중</span><span class="v">27.3%</span></div>
+        <div class="kv"><span class="k">비수기 재방문 비중</span><span class="v">11월 29.1% · 12월 42.4%</span></div>
+      </div>
+      <div class="card">
+        <h4>VIP (4회 이상)</h4><div class="lead">13개월 캠퍼 기준</div>
+        <div class="big" style="color:var(--forest)"><span data-target="733">733</span> 명</div>
+        <div class="kv"><span class="k">비중</span><span class="v">22.8%</span></div>
+        <div class="kv"><span class="k">비수기 VIP 비중</span><span class="v">11월 31.8% (48명) · 12월 23.7%</span></div>
+      </div>
+    </div>
+    <p class="basis"><b>기준·출처</b> 캠핑장별 통계(stat_camp) 13개월 합계 · 신규고객/재방문/VIP는 캠퍼(예약 유입) 수 기준이며 월별 합계(3,212명) — 같은 고객이 여러 달 예약하면 달마다 한 번씩 세어질 수 있어 <b>고유 고객 수</b>와는 다를 수 있습니다(화면 표기 그대로).</p>
+
+    <h3 class="block">전체 구성 — 100% 세그먼트 바</h3>
+    <div class="card" data-reveal>
+      <div class="segbar" id="custSegbar">
+        <div style="--w:49.8%; background:var(--slate)">신규 49.8%</div>
+        <div style="--w:27.3%; background:var(--forest-m)">재방문 27.3%</div>
+        <div style="--w:22.8%; background:var(--forest)">VIP 22.8%</div>
+      </div>
+      <div class="segbar-legend">
+        <div><span class="pill" style="border-color:#BFC3BF">신규</span> 1,601명 (49.8%)</div>
+        <div><span class="pill f" style="background:#EAF3EE">재방문</span> 878명 (27.3%)</div>
+        <div><span class="pill f">VIP 4회+</span> 733명 (22.8%) — 재방문+VIP = 1,611명</div>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 13개월 합계 캠퍼 3,212명 · 막대 위 숫자는 비중, 괄호 안은 명수 · <b>출처</b> stat_camp 신규고객·재방문·VIP 행</p>
+
+    <h3 class="block">월별 신규 · 재방문 · VIP 비중 (13개월)</h3>
+    <div class="card" data-reveal>
+      <div class="legend"><span class="lg"><i style="background:var(--slate)"></i>신규</span><span class="lg"><i style="background:var(--forest-m)"></i>재방문</span><span class="lg"><i style="background:var(--forest)"></i>VIP</span></div>
+      <div class="chart" id="chartCustMonthly"></div>
+    </div>
+    <p class="basis"><b>기준</b> 입실일 기준 월별 캠퍼 100% 스택 · 마우스를 올리면 월별 명수·비중 표시 · <b>출처</b> stat_camp 월별 신규·재방문·VIP</p>
+
+    <h3 class="block">“어디로 몇 건 · 몇 %” — 채널별 교차와 표본 점검</h3>
+    <div class="grid g2" data-reveal>
+      <div class="card">
+        <h4>관리자 화면에서 확인한 채널 × 고객구분 교차</h4>
+        <div class="lead">가능한지 먼저 확인했습니다</div>
+        <div class="kv"><span class="k">stat_camp 필터</span><span class="v">사이트구분(오토/글램핑/펜션) 1개</span></div>
+        <div class="kv"><span class="k">채널 필터(네이버/땡큐/홈페이지)</span><span class="v">없음</span></div>
+        <div class="kv"><span class="k">월별예약현황(res_mon_list)</span><span class="v">신청월별 채널 열은 있으나 고객구분 없음</span></div>
+        <div class="kv"><span class="k">결론</span><span class="v">13개월 교차표 <b>미확보</b> (화면에 없음)</span></div>
+        <p class="small" style="margin-top:10px">→ 그래서 대신 22일 표본에서 ‘같은 번호가 여러 번 예약한 건’을 세어 봤습니다. 아래 값은 재방문률이 아니라 <b>표본 내 반복 등장</b>입니다.</p>
+      </div>
+      <div class="card">
+        <h4>22일 표본 — 번호 기준 반복 등장</h4>
+        <div class="lead">371건 · 관리자/쿠폰 번호(010-0000-0000) 제외 360건</div>
+        <div class="kv"><span class="k">고유 번호</span><span class="v">294개</span></div>
+        <div class="kv"><span class="k">2회 이상 등장</span><span class="v">55개 (최대 4회)</span></div>
+        <div class="kv"><span class="k">성격</span><span class="v">대부분 같은 날 ‘신청→취소→재신청’ 또는 펜션 여러 호실 동시 예약</span></div>
+        <p class="small" style="margin-top:10px">표본이 22일(약 371건 = 13개월 3,314건의 약 11%)뿐이어서 <b>재방문 주기 계산에는 쓸 수 없습니다</b>. 2026-12-01·02 표본에서 봤던 재방문 주기 집계는 고객별 13개월 이력이 필요해 미수집입니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 예약목록 22일 표본의 번호 열을 로컬에서 키(해시)로만 집계 · 원문 번호·이름은 리포트에 넣지 않았습니다</p>
+  </div>
+</section>
+
+<!-- ================= 06 ================= -->
+<section class="sec" id="s06">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">06</span><h2>예약 패턴 — 언제 · 몇 일 전에 · 어디로 · 얼마나</h2></div>
+    <p class="sec-meta">예약목록(res_list)을 <strong>신청일(등록일) 하루 단위</strong>로만 조회할 수 있어, 성수기·비수기·매월 10일을 섞은 <strong>대표 22일 · 371건</strong>을 표본으로 잡았습니다. 신청 시각(0~23시) · 리드타임(입실일−신청일) · 입실 요일 · 구역 · 숙박일수 · 상태를 집계했습니다.</p>
+
+    <div class="card tight" data-reveal>
+      <h4>표본 기준 — 먼저 읽어 주세요</h4>
+      <div class="grid g4" style="margin-top:8px">
+        <div><div class="small">표본일</div><div class="mid">22일</div><div class="small">2026-03-10 · 04-10<br/>05-01·02·08·10·11·15·22·23<br/>10-02·09·10·11·16·24<br/>11-06·10·14·21 · 12-01·02</div></div>
+        <div><div class="small">표본 건수</div><div class="mid">371건</div><div class="small">완료 247 · 취소계열 124<br/>(13개월 3,314건의 약 11%)</div></div>
+        <div><div class="small">기준</div><div class="mid">신청일</div><div class="small">예약목록의 등록일시<br/>하루씩 조회(캠핑장 필터 ‘유식물원’)</div></div>
+        <div><div class="small">수집</div><div class="mid">2026-12-22</div><div class="small">mng.camperstory.com<br/>관리자 세션</div></div>
+      </div>
+      <p class="basis" style="margin-top:12px"><b>한계</b> ① 하루 단위 목록에서 고른 표본이라 신청 요일 분포는 대표성이 없습니다(표본일이 금요일에 치우침). ② 같은 고객의 ‘신청→취소→재신청’이 함께 잡혀 취소계열 33.4%는 중복이 섞인 대략치입니다. ③ 관리자 예약취소관리(취소 63건·1%)와는 집계 방식이 달라 직접 비교하지 않습니다.</p>
+    </div>
+
+    <h3 class="block">① 신청 시각대 — 0~23시</h3>
+    <div class="grid g-7-5" data-reveal>
+      <div class="card">
+        <div class="chart" id="chartHours"></div>
+      </div>
+      <div class="card">
+        <h4>시간대 요약</h4>
+        <div class="kv"><span class="k">09~18시 (낮)</span><span class="v">232건 · 62.5%</span></div>
+        <div class="kv"><span class="k">19~23시 (저녁)</span><span class="v">97건 · 26.1%</span></div>
+        <div class="kv"><span class="k">00~08시 (새벽·아침)</span><span class="v">42건 · 11.3%</span></div>
+        <div class="kv"><span class="k">최다 시각</span><span class="v">12시 39건 · 9시 30건 · 20시 29건</span></div>
+        <p class="small" style="margin-top:10px">이전 14건 표본에서는 저녁(19~23시 50%) 쏠림이 보였지만, 371건으로 늘리니 <b>낮 시간(특히 12시·9시)과 저녁 8시</b> 두 봉우리입니다. 신청은 점심시간과 오전 업무 시작 시각, 저녁 8시에 많이 들어옵니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 표본 371건의 등록일시 ‘시’ 값 분포 · <b>출처</b> 예약목록(res_list) 22일</p>
+
+    <h3 class="block">② 리드타임 — 입실일까지 며칠 전에 예약하나</h3>
+    <div class="grid g-7-5" data-reveal>
+      <div class="card">
+        <div class="chart" id="chartLead"></div>
+      </div>
+      <div class="card">
+        <h4>리드타임 요약</h4>
+        <div class="kv"><span class="k">중앙값</span><span class="v">7일</span></div>
+        <div class="kv"><span class="k">평균</span><span class="v">12.8일</span></div>
+        <div class="kv"><span class="k">최소 ~ 최대</span><span class="v">0일 ~ 74일</span></div>
+        <div class="kv"><span class="k">D-1 이내(임박)</span><span class="v">26.4% (98건)</span></div>
+        <div class="kv"><span class="k">7일 이내</span><span class="v">50.7% (188건)</span></div>
+        <div class="kv"><span class="k">31일 이상(선예약)</span><span class="v">10.8% (40건)</span></div>
+        <p class="small" style="margin-top:10px">가장 큰 칸은 <b>15~30일 전(83건·22.4%)</b>이고, <b>D-1 이내 임박 예약(98건·26.4%)</b>이 그 다음입니다. ‘매월 10일 오픈’ 직후의 장기 선예약과 막판 빈자리 예약이 함께 있는 구조입니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 리드타임 = 입실일 − 신청일(등록일) · 표본 371건 분포 · 0일 = 당일 예약(D-day) · <b>출처</b> 예약목록 22일</p>
+
+    <h3 class="block">③ 입실 요일 — 토요일 집중</h3>
+    <div class="grid g2" data-reveal>
+      <div class="card">
+        <h4>입실일 요일 분포 (표본 371건)</h4>
+        <div class="hbars" id="stayWd"></div>
+      </div>
+      <div class="card">
+        <h4>요약</h4>
+        <div class="kv"><span class="k">토요일 입실</span><span class="v">229건 · 61.7%</span></div>
+        <div class="kv"><span class="k">일요일 입실</span><span class="v">61건 · 16.4%</span></div>
+        <div class="kv"><span class="k">금요일 입실</span><span class="v">49건 · 13.2%</span></div>
+        <div class="kv"><span class="k">주말(토·일) 합산</span><span class="v">78.2%</span></div>
+        <p class="small" style="margin-top:10px">예약의 약 8할이 주말 입실입니다. <b>주중(월~목) 입실은 30건(8.1%)</b>뿐이어서, 비수기 주중 채우기가 매출의 열쇠입니다(07장 ④).</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 표본 371건의 입실일(예약일자) 요일 · 한 예약이 2박 이상이어도 입실일 1개로만 셈 · <b>출처</b> 예약목록 22일</p>
+
+    <h3 class="block">④ 구역 · 숙박일수</h3>
+    <div class="grid g2" data-reveal>
+      <div class="card">
+        <h4>구역별 예약 (표본 371건)</h4>
+        <div class="hbars" id="zoneBars"></div>
+        <p class="basis"><b>기준</b> 사이트/구역 필드 · 오토캠핑존 = 일반 191 + (1박 우선 예약) 69 · <b>출처</b> 예약목록 22일</p>
+      </div>
+      <div class="card">
+        <h4>숙박일수 (표본 371건)</h4>
+        <div class="hbars" id="nightBars"></div>
+        <p class="basis"><b>기준</b> 숙박일수 필드(1박2일 → 1박) · 평균 1.18박 · 건당 평균 금액 93,264원(완료 90,753원)</p>
+      </div>
+    </div>
+
+    <h3 class="block">⑤ 표본 상태 요약</h3>
+    <div class="grid g4" data-reveal>
+      <div class="card tight"><div class="small">예약완료</div><div class="mid">247건 <span class="small">66.6%</span></div></div>
+      <div class="card tight"><div class="small">예약취소 (기본)</div><div class="mid">96건</div></div>
+      <div class="card tight"><div class="small">예약취소 A·D·E</div><div class="mid">27건 <span class="small">5·13·9</span></div></div>
+      <div class="card tight"><div class="small">환불</div><div class="mid">1건</div></div>
+    </div>
+    <p class="basis"><b>기준</b> 표본 371건의 상태 필드. 취소계열 124건(33.4%)은 같은 고객의 취소 후 재신청이 함께 잡혀 중복 계상 가능 — 정확한 취소율은 예약취소관리(신청일 기준 전체 5,164건 중 취소 63건·완료 3,191건)를 봐야 하나, 정의가 혼재해 별도 확인이 필요합니다.</p>
+  </div>
+</section>
+
+<!-- ================= 07 ================= -->
+<section class="sec" id="s07">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">07</span><h2>실행 인사이트 &amp; 시뮬레이션</h2></div>
+    <p class="sec-meta">앞장의 실측치를 실행으로 옮기기 위한 심화 섹션입니다. <strong>실측·계산 근거</strong>와 <span class="pill o">시뮬레이션 가정</span>을 구분해 표기했습니다.</p>
+
+    <h3 class="block">7-1. 오픈일(매월 10일) vs 평시 — 무엇이 다른가</h3>
+    <div class="card" data-reveal>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px">
+        <h4>표본 22일의 일별 신청 건수 (오픈일 10일 = 오커색)</h4>
+        <div class="legend"><span class="lg"><i style="background:var(--ochre)"></i>매월 10일(오픈일)</span><span class="lg"><i style="background:var(--slate)"></i>그 외</span></div>
+      </div>
+      <div class="chart" id="chartDays"></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px" data-reveal>
+      <div class="card">
+        <h4>오픈일(10일) — 5일 · 105건</h4>
+        <div class="kv"><span class="k">일평균 신청</span><span class="v">21.0건/일</span></div>
+        <div class="kv"><span class="k">리드타임 중앙값</span><span class="v">15일 (평균 20.6일)</span></div>
+        <div class="kv"><span class="k">D-1 이내 임박</span><span class="v">12.4%</span></div>
+        <div class="kv"><span class="k">D-31 이상 선예약</span><span class="v">22.9%</span></div>
+        <div class="kv"><span class="k">평균 숙박</span><span class="v">1.27박</span></div>
+        <div class="kv"><span class="k">취소계열 비율</span><span class="v">31.4%</span></div>
+        <p class="basis">표본일 중 10일: 2026-03-10(27건) · 04-10(29) · 05-10(23) · 10-10(21) · 11-10(5)</p>
+      </div>
+      <div class="card">
+        <h4>그 외 17일 — 266건</h4>
+        <div class="kv"><span class="k">일평균 신청</span><span class="v">15.6건/일</span></div>
+        <div class="kv"><span class="k">리드타임 중앙값</span><span class="v">6일 (평균 9.7일)</span></div>
+        <div class="kv"><span class="k">D-1 이내 임박</span><span class="v">32.0%</span></div>
+        <div class="kv"><span class="k">D-31 이상 선예약</span><span class="v">6.0%</span></div>
+        <div class="kv"><span class="k">평균 숙박</span><span class="v">1.15박</span></div>
+        <div class="kv"><span class="k">취소계열 비율</span><span class="v">34.2%</span></div>
+        <p class="basis">표본일 중 10일이 아닌 17일 · 표본 371건(오픈일 105 + 그 외 266)</p>
+      </div>
+    </div>
+    <div class="callout note-amber" style="margin-top:12px" data-reveal>
+      <b>해석.</b> 오픈일이라고 해서 <b>건수가 항상 큰 것은 아닙니다</b>(5월 10일 23건 vs 5월 1일 31건, 11월 10일 5건). 대신 <b>10일 신청분은 리드타임이 길고</b>(중앙값 15일 vs 6일), <b>D-31 이상 선예약 비중이 22.9% vs 6.0%</b>으로 3.8배 높습니다. 즉 오픈일은 ‘많이 받는 날’이라기보다 <b>원하는 날짜를 미리 선점하는 날</b>입니다. → 매월 10일 오픈 알림·전용 혜택이 ‘선예약’ 수요에 정확히 꽂힙니다.
+    </div>
+    <p class="basis"><b>기준</b> 예약목록 22일 표본 · 리드타임 = 입실일 − 신청일 · <b>시뮬레이션 아님(실측 표본)</b> — 표본 5일 vs 17일, 소표본이라 경향 참고용</p>
+
+    <h3 class="block">7-2. 구역별(오토캠핑 · 글램핑 · 펜션) &amp; 숙박일수</h3>
+    <div class="tbl-wrap" data-reveal>
+      <table class="tbl">
+        <thead><tr>
+          <th>월 (입실 기준)</th><th>구분</th><th>예약건수</th><th>건수 비중</th><th>매출(원)</th><th>매출 비중</th><th>건당 평균</th>
+        </tr></thead>
+        <tbody id="zoneMonthRows"></tbody>
+      </table>
+    </div>
+    <p class="basis"><b>기준·출처</b> 캠핑장별 통계(stat_camp)의 ‘사이트구분’ 필터로 2026-05 · 2026-10 · 2026-11 직접 조회(오토캠핑 BB000 · 글램핑 BB001) · <b>펜션은 전체 − 오토캠핑 − 글램핑</b>(파생 계산). 사이트구분 필터는 한 번에 한 달만 조회되어 <b>13개월 전체 구역별은 미수집</b>이며, 아래 표본 구역 분포로 보완합니다.</p>
+
+    <div class="grid g2" style="margin-top:14px" data-reveal>
+      <div class="card">
+        <h4>구조 읽기 (3개월 실측)</h4>
+        <div class="kv"><span class="k">5월 건수 비중</span><span class="v">오토 70.9% · 글램핑 18.6% · 펜션 10.5%</span></div>
+        <div class="kv"><span class="k">5월 매출 비중</span><span class="v">오토 57.2% · 글램핑 26.6% · 펜션 16.1%</span></div>
+        <div class="kv"><span class="k">10월 매출 비중</span><span class="v">오토 65.4% · 글램핑 20.5% · 펜션 14.0%</span></div>
+        <div class="kv"><span class="k">11월</span><span class="v">오토 137건(86.2%) · 글램핑 13건 · 펜션 9건</span></div>
+        <p class="small" style="margin-top:10px">글램핑·펜션은 5월 <b>건수로는 29.1%</b>지만 <b>매출은 42.7%</b>를 차지합니다(건당 144,705·156,111원 vs 오토 81,639원). 오토캠핑은 ‘물량’, 글램핑·펜션은 ‘객단가’ 담당입니다.</p>
+      </div>
+      <div class="card">
+        <h4>22일 표본 — 구역 비중 &amp; 숙박일수</h4>
+        <div class="kv"><span class="k">오토캠핑존</span><span class="v">260건 · 70.1%</span></div>
+        <div class="kv"><span class="k">돈키호테 글램핑</span><span class="v">44건 · 11.9%</span></div>
+        <div class="kv"><span class="k">스페셜 글램핑</span><span class="v">29건 · 7.8%</span></div>
+        <div class="kv"><span class="k">펜션 (스케치1~15)</span><span class="v">38건 · 10.2%</span></div>
+        <div class="kv"><span class="k">숙박일수</span><span class="v">1박 83.8% · 2박 14.6% · 3박 1.3% · 4박 0.3%</span></div>
+        <p class="small" style="margin-top:10px">표본 구역 비중(오토 70.1%·글램핑 19.7%·펜션 10.2%)은 5월 공식 비중(70.9·29.1)과 비슷한 방향입니다. 표본의 84%가 1박 예약입니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 표본 371건(신청일) 구역·숙박일수 필드 · 공식 3개월은 입실일 기준 · 표본과 공식 월의 기준일(신청 vs 입실)이 다름 주의</p>
+
+    <h3 class="block">7-3. 채널 전환 여지 — 땡큐캠핑 비중을 옮기면?</h3>
+    <div class="card" data-reveal>
+      <div class="sliderbox">
+        <div class="slider-top">
+          <div>
+            <h4>슬라이더를 움직여 보세요 — 땡큐캠핑 경유 비중</h4>
+            <div class="lead" style="margin:0">현재 12.4% (412건 · 40,379,000원)</div>
+          </div>
+          <div class="slider-val"><span id="tqPct">12.4</span>%</div>
+        </div>
+        <input type="range" id="tqRange" min="12.4" max="40" step="0.1" value="12.4" aria-label="땡큐캠핑 비중" />
+        <div class="range-ticks"><span>12.4% (현재)</span><span>15%</span><span>20%</span><span>30%</span><span>40%</span></div>
+        <div class="quick" id="tqQuick">
+          <button data-p="15">15%</button><button data-p="20">20%</button><button data-p="30">30%</button><button data-p="40">40%</button>
+        </div>
+        <div class="mixbar" id="mixbar">
+          <div id="mixNaver" style="background:var(--forest)">네이버 83.0%</div>
+          <div id="mixTq" style="background:var(--ochre)">땡큐 12.4%</div>
+          <div id="mixHome" style="background:var(--slate)">홈페이지 4.6%</div>
+        </div>
+        <div class="grid g4" style="margin-top:6px">
+          <div class="card tight"><div class="small">땡큐캠핑 예약</div><div class="mid" id="simCnt">412 건</div><div class="small" id="simCntDelta">현재 기준</div></div>
+          <div class="card tight"><div class="small">땡큐캠핑 매출</div><div class="mid" id="simRev">40,379,000 원</div><div class="small" id="simRevDelta">현재 기준</div></div>
+          <div class="card tight"><div class="small">이용수수료 1.5%</div><div class="mid" id="simFee">605,685 원</div><div class="small" id="simFeeDelta">현재 기준</div></div>
+          <div class="card tight"><div class="small">네이버 비중 (같이 줄어듦)</div><div class="mid" id="simNaver">83.0%</div><div class="small">홈페이지 4.6% 고정</div></div>
+        </div>
+      </div>
+    </div>
+    <p class="basis"><b>시뮬레이션 가정</b> ① 13개월 총 3,314건·건당 평균 92,487원 고정 ② 땡큐 비중이 늘어난 만큼 전부 네이버에서 옮겨온다고 가정(홈페이지 4.6% 고정, 네이버 = 95.4% − 땡큐%) ③ 수수료는 관리자 화면 이용구분 “1.5%수수료” 기준으로 땡큐 경유 매출 × 1.5% ④ 네이버 수수료·광고비는 자료가 없어 비교하지 않음. 실제 거래액·수수료와 다를 수 있는 <b>가정 계산</b>입니다.
+    <br/><b>참고 실측</b> 현재 땡큐 412건·40,379,000원·수수료 1.5% 환산 약 605,685원 · 땡큐 건당 평균 98,007원(전체 92,487원)</p>
+
+    <details class="card tight" style="margin-top:10px" data-reveal>
+      <summary style="cursor:pointer; font-weight:700; font-size:13.5px">미리 계산한 4개 지점 표 보기 (15 · 20 · 30 · 40%)</summary>
+      <div class="tbl-wrap" style="margin-top:10px; border:none">
+        <table class="tbl">
+          <thead><tr><th>땡큐 비중</th><th>예약 건수</th><th>매출(원)</th><th>수수료 1.5%(원)</th><th>현재 대비 건수</th><th>현재 대비 매출</th><th>현재 대비 수수료</th></tr></thead>
+          <tbody id="simTable"></tbody>
+        </table>
+      </div>
+      <p class="basis">현재 실측 기준: 412건 · 40,379,000원 · 605,685원 · 시뮬레이션은 위 가정에 따른 계산값</p>
+    </details>
+
+    <h3 class="block">7-4. 성수기 · 비수기 매출 구조 &amp; 예약률 개선 여지</h3>
+    <div data-reveal>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>구분</th><th>예약</th><th>매출(원)</th><th>건당 평균</th><th>캠퍼</th><th>신규 비중</th><th>단골 비중</th><th>예약율(site_res_cnt)</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td>성수기 (5 · 10월)</td><td>1,167</td><td>115,669,000</td><td>99,117</td><td>1,129</td><td>55.7%</td><td>44.3%</td><td>5월 22.9% · 10월 23.7%</td></tr>
+            <tr><td>비수기 (1 · 7 · 8 · 11월)</td><td>522</td><td>49,828,000</td><td>95,456</td><td>503</td><td>46.3%</td><td>53.7%</td><td>4.5 · 4.4 · 5.6 · 9.1%</td></tr>
+            <tr class="total"><td>13개월 전체</td><td>3,314</td><td>306,503,001</td><td>92,487</td><td>3,212</td><td>49.8%</td><td>50.2%</td><td>12.1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h4>구조 읽기</h4>
+        <div class="kv"><span class="k">성수기 2개월 매출 비중</span><span class="v">37.7% (건수 35.2%)</span></div>
+        <div class="kv"><span class="k">비수기 4개월 매출 비중</span><span class="v">16.3% (건수 15.8%)</span></div>
+        <div class="kv"><span class="k">월별 단골 비중 최고</span><span class="v">12월 66.1% · 11월 60.9% · 1월 59.4%</span></div>
+        <div class="kv"><span class="k">월별 신규 비중 최고</span><span class="v">8월 57.3% · 10월 57.2% · 5월 54.4%</span></div>
+        <div class="kv"><span class="k">예약율 격차</span><span class="v">10월 23.7% vs 7월 4.4% (5.4배)</span></div>
+        <p class="small" style="margin-top:10px">성수기엔 <b>신규(55.7%)</b>가, 비수기엔 <b>단골(53.7%, 11~12월은 61~66%)</b>이 중심입니다. 예약율은 성수기 22~24% · 비수기 4~9%로 계절 격차가 큽니다.</p>
+      </div>
+    </div>
+    <p class="basis"><b>기준</b> 입실일 기준 stat_camp 합산(성수기 = 2026-05 · 10, 비수기 = 2026-01 · 07 · 08 · 11) · 예약율은 site_res_cnt 월별 값 그대로 · 단골 비중 = (재방문+VIP) ÷ 캠퍼</p>
+
+    <div class="grid g3" style="margin-top:14px" data-reveal>
+      <div class="card">
+        <h4>예약률 <span class="pill o">+2%p</span></h4>
+        <div class="lead">12.1% → 13.5% (가정)</div>
+        <div class="mid">+876개 → +546건</div>
+        <div class="kv"><span class="k">추가 매출</span><span class="v">+50,489,309원</span></div>
+        <div class="kv"><span class="k">13개월 매출 대비</span><span class="v">+16.5%</span></div>
+      </div>
+      <div class="card">
+        <h4>예약률 <span class="pill o">+5%p</span></h4>
+        <div class="lead">12.1% → 17.1% (가정)</div>
+        <div class="mid">+2,192개 → +1,365건</div>
+        <div class="kv"><span class="k">추가 매출</span><span class="v">+126,223,272원</span></div>
+        <div class="kv"><span class="k">13개월 매출 대비</span><span class="v">+41.2%</span></div>
+      </div>
+      <div class="card">
+        <h4>예약률 <span class="pill o">+10%p</span></h4>
+        <div class="lead">12.1% → 22.1% (가정)</div>
+        <div class="mid">+4,383개 → +2,730건</div>
+        <div class="kv"><span class="k">추가 매출</span><span class="v">+252,446,544원</span></div>
+        <div class="kv"><span class="k">13개월 매출 대비</span><span class="v">+82.4%</span></div>
+      </div>
+    </div>
+    <p class="basis"><b>시뮬레이션 가정</b> 총사이트수 43,834개(13개월)에 %p를 곱해 추가 사이트·박을 구하고, 총예약수 1개 = 예약 0.6227건(3,314 ÷ 5,322)으로 환산, 건당 평균 92,487원 고정. 예약율 12.1%의 정의 자체가 ‘개념 확인 필요’(01장)라 <b>여지는 크기 비교용</b>으로만 보세요. 계절별로 고르게 오른다는 가정이며 특정 월에 집중될 경우 효과는 달라집니다.</p>
+
+    <h3 class="block">7-5. 바로 실행 가능한 액션 5가지 (TQ_marketing · TQ_71)</h3>
+    <div class="actions" data-reveal>
+      <div class="action">
+        <div class="a-no">① 채널</div>
+        <h4>네이버 83% 의존 완화 — 땡큐 앱 오픈 알림(매월 10일) + 전용 혜택</h4>
+        <p>매월 10일 오전 ‘2개월 뒤 오픈’ 앱 푸시·알림톡, 땡큐캠핑 전용 쿠폰 또는 1박 우선 예약권을 붙여 땡큐 경유 비중을 끌어올립니다. 캠핑장 페이지 상단에 오픈 카운트다운 배너.</p>
+        <div class="ev">근거 · 네이버 2,749건·2.51억(83.0%) vs 땡큐 412건·4,038만(12.4%) · 땡큐 20% 시뮬레이션 +251건 · +2,094만원 · 수수료 +31.4만원</div>
+      </div>
+      <div class="action">
+        <div class="a-no">② 성수기</div>
+        <h4>성수기(5·10월) 신규 54~57% → 재방문 전환 쿠폰 자동화</h4>
+        <p>성수기 체크아웃 후 7일 내 다음 시즌·비수기 재예약 쿠폰을 자동 발송하고, 1박 우선 예약(오토캠핑존)으로 재방문 동선을 만듭니다.</p>
+        <div class="ev">근거 · 5월 신규 318명(54.4%) · 10월 신규 311명(57.2%) · 두 달 매출 115,669,000원(37.7%)</div>
+      </div>
+      <div class="action">
+        <div class="a-no">③ 비수기</div>
+        <h4>비수기 단골 방어 — 연박·VIP 전용 혜택</h4>
+        <p>VIP(4회 이상, 733명)에게 비수기 연박 할인·조용한 구역 배정·늦은 체크아웃을 제공하고, 11~12월 단골 비중(61~66%)을 유지합니다.</p>
+        <div class="ev">근거 · 11월 단골 60.9%(VIP 48명·31.8%) · 12월 단골 66.1% · 1월 59.4% · 11월 예약율 9.1%</div>
+      </div>
+      <div class="action">
+        <div class="a-no">④ 빈자리</div>
+        <h4>D-day 임박 빈자리 탄력 할인</h4>
+        <p>표본의 26.4%가 D-1 이내, 7.8%가 당일 예약입니다. 미판매 사이트는 D-3~D-1에 할인·빈자리 알림으로 노출해 주중(입실 8.1%) 공백을 메웁니다.</p>
+        <div class="ev">근거 · D-1 이내 26.4% · D-day 7.8% · 7일 이내 50.7% · 주말 입실 78.2% · 주중 8.1%</div>
+      </div>
+      <div class="action">
+        <div class="a-no">⑤ 미팅 전 확인</div>
+        <h4>미팅 전 확인 사항 2건</h4>
+        <p>· <b>V사이트 폐쇄 공지 정합성</b> — 폐쇄 공지 내용과 실제 예약·노출 상태가 맞는지 확인<br/>· <b>www.yoogarden.com 소유권</b> — 도메인 소유자·갱신·연결 상태 확인</p>
+        <div class="ev">확인 필요 · 이 리포트 수집 범위 밖 — 별도 확인 후 공유</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h4>수집 · 작성 정보</h4>
+    <ul>
+      <li>수집·작성: 2026-12-22 · 캠핑장: 포천 유식물원 캠핑장 (cseq 71) · 관리자 mng.camperstory.com 세션에서 직접 조회</li>
+      <li>원천: 캠핑장별 통계(stat_camp.asp?ser_campseq=71) · 예약율·신규유입(site_res_cnt.asp) · 월별예약현황(res_mon_list.asp) · 예약취소관리(res_cancel_list.asp) · 예약관리 목록(res_list.asp 22일)</li>
+      <li>표본일(22일): 2026-03-10 · 04-10 · 05-01 · 05-02 · 05-08 · 05-10 · 05-11 · 05-15 · 05-22 · 05-23 · 10-02 · 10-09 · 10-10 · 10-11 · 10-16 · 10-24 · 11-06 · 11-10 · 11-14 · 11-21 · 12-01 · 12-02</li>
+      <li>개인정보: 예약자 이름·전화번호·회원번호 원문은 리포트·배포본에 넣지 않았습니다. 표본의 번호 반복 집계는 로컬에서만 처리했습니다.</li>
+      <li>표기 규칙: 화면에서 직접 읽은 값은 그대로, 계산한 값은 ‘계산’, 화면에 근거가 없는 해석은 ‘추정’, 가정에 따른 값은 ‘시뮬레이션 가정’으로 표시했습니다. 금액 단위는 원, 비중은 %.</li>
+    </ul>
+    <div>포천 유식물원 캠핑장 예약 데이터 분석 리포트 · 2026-12-22</div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+const DATA = {"monthly": [{"ym": "2025-12", "res": 252, "gmv": 22575000, "visitors": 249, "new": 109, "ret": 85, "vip": 55, "nv_cnt": 196, "nv_amt": 16810000, "tq_cnt": 34, "tq_amt": 3199000, "hp_cnt": 22, "hp_amt": 2566000, "avg": 89583}, {"ym": "2026-01", "res": 107, "gmv": 8419000, "visitors": 106, "new": 43, "ret": 39, "vip": 24, "nv_cnt": 78, "nv_amt": 6032000, "tq_cnt": 19, "tq_amt": 1499000, "hp_cnt": 10, "hp_amt": 888000, "avg": 78682}, {"ym": "2026-02", "res": 212, "gmv": 22313000, "visitors": 206, "new": 95, "ret": 60, "vip": 51, "nv_cnt": 170, "nv_amt": 17591000, "tq_cnt": 31, "tq_amt": 3183000, "hp_cnt": 11, "hp_amt": 1539000, "avg": 105250}, {"ym": "2026-03", "res": 190, "gmv": 13952000, "visitors": 186, "new": 83, "ret": 58, "vip": 45, "nv_cnt": 152, "nv_amt": 10708000, "tq_cnt": 31, "tq_amt": 2695000, "hp_cnt": 7, "hp_amt": 549000, "avg": 73432}, {"ym": "2026-04", "res": 351, "gmv": 28063000, "visitors": 338, "new": 158, "ret": 101, "vip": 79, "nv_cnt": 283, "nv_amt": 22505000, "tq_cnt": 52, "tq_amt": 4071000, "hp_cnt": 16, "hp_amt": 1487000, "avg": 79952}, {"ym": "2026-05", "res": 602, "gmv": 60902000, "visitors": 585, "new": 318, "ret": 146, "vip": 121, "nv_cnt": 497, "nv_amt": 49978000, "tq_cnt": 67, "tq_amt": 7245000, "hp_cnt": 38, "hp_amt": 3679000, "avg": 101166}, {"ym": "2026-06", "res": 218, "gmv": 17174000, "visitors": 210, "new": 94, "ret": 52, "vip": 64, "nv_cnt": 176, "nv_amt": 13867000, "tq_cnt": 29, "tq_amt": 2378000, "hp_cnt": 13, "hp_amt": 929000, "avg": 78780}, {"ym": "2026-07", "res": 120, "gmv": 12718000, "visitors": 115, "new": 56, "ret": 23, "vip": 36, "nv_cnt": 89, "nv_amt": 9196000, "tq_cnt": 21, "tq_amt": 2693000, "hp_cnt": 10, "hp_amt": 829000, "avg": 105983}, {"ym": "2026-08", "res": 136, "gmv": 15764000, "visitors": 131, "new": 75, "ret": 29, "vip": 27, "nv_cnt": 109, "nv_amt": 12427000, "tq_cnt": 19, "tq_amt": 2358000, "hp_cnt": 8, "hp_amt": 979000, "avg": 115912}, {"ym": "2026-09", "res": 342, "gmv": 31895000, "visitors": 332, "new": 180, "ret": 91, "vip": 61, "nv_cnt": 309, "nv_amt": 28311000, "tq_cnt": 29, "tq_amt": 3006000, "hp_cnt": 4, "hp_amt": 578000, "avg": 93260}, {"ym": "2026-10", "res": 565, "gmv": 54767000, "visitors": 544, "new": 311, "ret": 125, "vip": 108, "nv_cnt": 496, "nv_amt": 47171000, "tq_cnt": 57, "tq_amt": 6107000, "hp_cnt": 12, "hp_amt": 1489000, "avg": 96933}, {"ym": "2026-11", "res": 159, "gmv": 12927000, "visitors": 151, "new": 59, "ret": 44, "vip": 48, "nv_cnt": 141, "nv_amt": 11470000, "tq_cnt": 17, "tq_amt": 1397000, "hp_cnt": 1, "hp_amt": 60000, "avg": 81302}, {"ym": "2026-12", "res": 60, "gmv": 5034001, "visitors": 59, "new": 20, "ret": 25, "vip": 14, "nv_cnt": 53, "nv_amt": 4486000, "tq_cnt": 6, "tq_amt": 548000, "hp_cnt": 1, "hp_amt": 1, "avg": 83900}], "shin": [["2025-12", 220, 19609000], ["2026-01", 112, 9333000], ["2026-02", 214, 20702000], ["2026-03", 320, 26826000], ["2026-04", 499, 47243000], ["2026-05", 365, 32809000], ["2026-06", 175, 14096000], ["2026-07", 123, 14279000], ["2026-08", 176, 19801000], ["2026-09", 522, 50876000], ["2026-10", 354, 30640000], ["2026-11", 145, 13583000], ["2026-12", 63, 6029001]], "site_rows": [["2025-12", 3576, 466, 13.0, 92], ["2026-01", 3515, 159, 4.5, 50], ["2026-02", 3156, 367, 11.6, 105], ["2026-03", 3437, 229, 6.7, 171], ["2026-04", 3510, 424, 12.1, 303], ["2026-05", 3626, 831, 22.9, 212], ["2026-06", 3412, 258, 7.6, 79], ["2026-07", 3499, 153, 4.4, 64], ["2026-08", 3127, 176, 5.6, 104], ["2026-09", 2694, 508, 18.9, 394], ["2026-10", 3508, 830, 23.7, 206], ["2026-11", 3130, 284, 9.1, 61], ["2026-12", 3644, 637, 17.5, 22]], "sample": {"sample_days": ["2026-03-10", "2026-04-10", "2026-05-01", "2026-05-02", "2026-05-08", "2026-05-10", "2026-05-11", "2026-05-15", "2026-05-22", "2026-05-23", "2026-10-02", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-16", "2026-10-24", "2026-11-06", "2026-11-10", "2026-11-14", "2026-11-21", "2026-12-01", "2026-12-02"], "n_days": 22, "rows": 371, "status": {"예약취소": 96, "예약완료": 247, "예약취소D": 13, "예약취소E": 9, "환불": 1, "예약취소A": 5}, "completed": 247, "cancelled": 124, "cancel_rate_pct": 33.4, "hours": {"0": 12, "1": 1, "2": 1, "3": 0, "4": 0, "5": 0, "6": 5, "7": 8, "8": 15, "9": 30, "10": 26, "11": 25, "12": 39, "13": 26, "14": 22, "15": 23, "16": 14, "17": 11, "18": 16, "19": 20, "20": 29, "21": 19, "22": 17, "23": 12}, "lead_mean": 12.8, "lead_median": 7, "lead_bins": {"0(D-day)": 29, "1": 69, "2-3": 43, "4-7": 47, "8-14": 60, "15-30": 83, "31-60": 32, "61+": 8}, "applied_wd": {"화": 39, "금": 186, "토": 85, "일": 33, "월": 21, "수": 7}, "stay_wd": {"월": 13, "토": 229, "금": 49, "일": 61, "화": 7, "수": 7, "목": 5}, "zone": {"오토캠핑존": 260, "펜션": 38, "돈키호테 글램핑": 44, "스페셜 글램핑": 29}, "nights": {"1박": 311, "2박": 54, "3박": 5, "4박": 1}, "channel": {"네이버": 302, "땡큐캠핑": 56, "관리자": 11, "기타()": 2}, "channel_completed": {"땡큐캠핑": 34, "네이버": 201, "관리자": 10, "기타()": 2}, "channel_cancelled": {"네이버": 101, "땡큐캠핑": 22, "관리자": 1}, "amount_sum": 34601000, "amount_avg": 93264, "amount_avg_completed": 90753, "per_day": {"2026-03-10": 27, "2026-04-10": 29, "2026-05-01": 31, "2026-05-02": 26, "2026-05-08": 20, "2026-05-10": 23, "2026-05-11": 21, "2026-05-15": 27, "2026-05-22": 22, "2026-05-23": 13, "2026-10-02": 18, "2026-10-09": 18, "2026-10-10": 21, "2026-10-11": 10, "2026-10-16": 10, "2026-10-24": 16, "2026-11-06": 11, "2026-11-10": 5, "2026-11-14": 2, "2026-11-21": 7, "2026-12-01": 7, "2026-12-02": 7}, "open_days": ["2026-03-10", "2026-04-10", "2026-05-10", "2026-10-10", "2026-11-10"], "per_day2": [{"d": "2026-03-10", "n": 27, "wd": "화", "open": true}, {"d": "2026-04-10", "n": 29, "wd": "금", "open": true}, {"d": "2026-05-01", "n": 31, "wd": "금", "open": false}, {"d": "2026-05-02", "n": 26, "wd": "토", "open": false}, {"d": "2026-05-08", "n": 20, "wd": "금", "open": false}, {"d": "2026-05-10", "n": 23, "wd": "일", "open": true}, {"d": "2026-05-11", "n": 21, "wd": "월", "open": false}, {"d": "2026-05-15", "n": 27, "wd": "금", "open": false}, {"d": "2026-05-22", "n": 22, "wd": "금", "open": false}, {"d": "2026-05-23", "n": 13, "wd": "토", "open": false}, {"d": "2026-10-02", "n": 18, "wd": "금", "open": false}, {"d": "2026-10-09", "n": 18, "wd": "금", "open": false}, {"d": "2026-10-10", "n": 21, "wd": "토", "open": true}, {"d": "2026-10-11", "n": 10, "wd": "일", "open": false}, {"d": "2026-10-16", "n": 10, "wd": "금", "open": false}, {"d": "2026-10-24", "n": 16, "wd": "토", "open": false}, {"d": "2026-11-06", "n": 11, "wd": "금", "open": false}, {"d": "2026-11-10", "n": 5, "wd": "화", "open": true}, {"d": "2026-11-14", "n": 2, "wd": "토", "open": false}, {"d": "2026-11-21", "n": 7, "wd": "토", "open": false}, {"d": "2026-12-01", "n": 7, "wd": "화", "open": false}, {"d": "2026-12-02", "n": 7, "wd": "수", "open": false}], "channel2": {"네이버": 302, "땡큐캠핑": 58, "관리자": 11}, "channel_completed2": {"땡큐캠핑": 36, "네이버": 201, "관리자": 10}, "channel_cancelled2": {"네이버": 101, "땡큐캠핑": 22, "관리자": 1}, "zone_completed": {"오토캠핑존": 171, "펜션": 27, "돈키호테 글램핑": 27, "스페셜 글램핑": 22}, "zone_cancelled": {"오토캠핑존": 89, "돈키호테 글램핑": 17, "펜션": 11, "스페셜 글램핑": 7}, "ch_zone": {"네이버|오토캠핑존": 212, "땡큐캠핑|오토캠핑존": 41, "관리자|오토캠핑존": 7, "네이버|펜션": 29, "땡큐캠핑|펜션": 7, "네이버|돈키호테 글램핑": 35, "관리자|돈키호테 글램핑": 1, "네이버|스페셜 글램핑": 26, "관리자|스페셜 글램핑": 1, "관리자|펜션": 2, "땡큐캠핑|스페셜 글램핑": 2, "땡큐캠핑|돈키호테 글램핑": 8}, "status2": {"예약취소": 96, "예약완료": 247, "예약취소D": 13, "예약취소E": 9, "환불": 1, "예약취소A": 5}, "open_cmp": {"open": {"days": 5, "rows": 105, "avg_day": 21.0, "lead_mean": 20.6, "lead_median": 15, "d1": 12.4, "d31": 22.9, "cancel": 31.4, "nights": 1.27}, "other": {"days": 17, "rows": 266, "avg_day": 15.6, "lead_mean": 9.7, "lead_median": 6.0, "d1": 32.0, "d31": 6.0, "cancel": 34.2, "nights": 1.15}}, "stay_wd2": {"월": 13, "토": 229, "금": 49, "일": 61, "화": 7, "수": 7, "목": 5}, "night_avg": 1.18, "amt_avg": 93264, "zone_detail": {"오토캠핑존": 191, "오토캠핑존 (1박 우선 예약)": 69}, "hours_summary": {"d9_18": 232, "d19_23": 97, "d0_8": 42, "top": {"12": 39, "9": 30, "20": 29, "10": 26, "13": 26, "11": 25}}, "dup": {"distinct": 294, "repeat2plus": 55, "max": 4, "valid_rows": 360}}};
+
+const fmt = (n, d=0) => Number(n).toLocaleString('ko-KR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (a,b,d=1) => fmt(a/b*100, d);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById('tip');
+function bindTip(el, html){
+  el.setAttribute('data-tip', html);
+  el.addEventListener('mouseenter', e => { tip.innerHTML = html; tip.classList.add('show'); });
+  el.addEventListener('mousemove', e => {
+    let x = e.clientX + 14, y = e.clientY - 12;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+    if (y < 8) y = e.clientY + 18;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+}
+
+/* ---------- count up ---------- */
+function countUp(el){
+  const target = parseFloat(el.dataset.target);
+  const dec = parseInt(el.dataset.dec || '0', 10);
+  if (reduce) { el.textContent = fmt(target, dec); return; }
+  const t0 = performance.now(), dur = 1500;
+  function step(t){
+    const p = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(target * e, dec);
+    if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(target, dec);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- donut ---------- */
+function animateDonut(svg, segs){
+  const C = 2 * Math.PI * 78;
+  const g = svg.querySelector('g.ring') || svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg','g'));
+  g.setAttribute('class', 'ring');
+  g.setAttribute('transform', 'rotate(-90 110 110)');
+  g.innerHTML = '';
+  const circles = segs.map(s => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('class','seg'); c.setAttribute('cx',110); c.setAttribute('cy',110); c.setAttribute('r',78);
+    c.setAttribute('stroke', s.color); c.setAttribute('stroke-dasharray', `0 ${C}`); c.setAttribute('stroke-dashoffset','0');
+    g.appendChild(c);
+    bindTip(c, s.tip);
+    return c;
+  });
+  function draw(p){
+    let cum = 0;
+    segs.forEach((s,i) => {
+      const len = C * s.v * p;
+      circles[i].setAttribute('stroke-dasharray', `${len} ${C}`);
+      circles[i].setAttribute('stroke-dashoffset', String(-C * cum));
+      cum += s.v;
+    });
+  }
+  if (reduce) { draw(1); return; }
+  const t0 = performance.now(), dur = 1400;
+  (function step(t){
+    const p = Math.min(1, (t - t0) / dur);
+    draw(1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(step); else draw(1);
+  })(performance.now());
+  // center label
+  const ns = 'http://www.w3.org/2000/svg';
+  svg.querySelectorAll('text').forEach(t=>t.remove());
+  const t1 = document.createElementNS(ns,'text'); t1.setAttribute('x',110); t1.setAttribute('y',104); t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','30'); t1.setAttribute('font-weight','800'); t1.setAttribute('fill','#141715'); t1.setAttribute('class','donut-center');
+  const t2 = document.createElementNS(ns,'text'); t2.setAttribute('x',110); t2.setAttribute('y',128); t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','13'); t2.setAttribute('font-weight','700'); t2.setAttribute('fill','#1B6B4A');
+  svg.appendChild(t1); svg.appendChild(t2);
+  const center = {el:t1, target: segs[0].v*100, dec:1, label: segs[0].name};
+  t2.textContent = center.label;
+  if (reduce) { t1.textContent = fmt(center.target,1) + '%'; }
+  else {
+    const s0 = performance.now();
+    (function st(t){ const p = Math.min(1,(t-s0)/dur); t1.textContent = fmt(center.target*(1-Math.pow(1-p,3)),1)+'%'; if(p<1) requestAnimationFrame(st); else t1.textContent = fmt(center.target,1)+'%'; })(performance.now());
+  }
+}
+
+/* ---------- monthly stacked chart (13 months x channel) ---------- */
+function buildMonthly(){
+  const c = document.getElementById('chartMonthly');
+  const max = Math.max(...DATA.monthly.map(m => m.res));
+  const colHtml = DATA.monthly.map((m,i) => {
+    const h = (m.res / max * 100).toFixed(2);
+    const d = (i*0.04).toFixed(2);
+    const tip = `<b>${m.ym}</b> · ${fmt(m.res)}건 · ${fmt(Math.round(m.gmv/10000))}만원<br/>네이버 ${fmt(m.nv_cnt)}건 (${fmt(m.nv_amt)}원)<br/>땡큐 ${fmt(m.tq_cnt)}건 (${fmt(m.tq_amt)}원)<br/>홈페이지 ${fmt(m.hp_cnt)}건 (${fmt(m.hp_amt)}원)`;
+    return `<div class="vcol" data-tip="${tip}">
+      <div class="vlabel">${fmt(m.res)}</div>
+      <div class="stack" style="--h:${h}%; --d:${d}s">
+        <div class="seg" style="flex-grow:${m.nv_cnt}; background:var(--forest)"></div>
+        <div class="seg" style="flex-grow:${m.tq_cnt}; background:var(--ochre)"></div>
+        <div class="seg" style="flex-grow:${m.hp_cnt}; background:var(--slate)"></div>
+      </div>
+    </div>`;
+  }).join('');
+  const labels = DATA.monthly.map((m,i) => `<div>${i===0?'25.12':m.ym.slice(5)+'월'}</div>`).join('');
+  c.innerHTML = `<div class="vchart">${colHtml}</div><div class="xaxis">${labels}</div>`;
+  c.querySelectorAll('.vcol').forEach(el => bindTip(el, el.dataset.tip));
+}
+
+/* ---------- monthly table ---------- */
+function buildMonthTable(){
+  const tb = document.getElementById('monthRows');
+  const rows = DATA.monthly.map(m => `<tr>
+    <td>${m.ym}${m.ym==='2026-12'?' <span class="muted">(월중)</span>':''}</td>
+    <td><b>${fmt(m.res)}</b></td><td>${fmt(m.gmv)}</td><td>${fmt(m.avg)}</td><td>${fmt(m.visitors)}</td>
+    <td>${fmt(m.new)}</td><td>${fmt(m.ret)}</td><td>${fmt(m.vip)}</td>
+    <td>${fmt(m.nv_cnt)}</td><td>${fmt(m.nv_amt)}</td>
+    <td>${fmt(m.tq_cnt)}</td><td>${fmt(m.tq_amt)}</td>
+    <td>${fmt(m.hp_cnt)}</td><td>${fmt(m.hp_amt)}</td></tr>`).join('');
+  const sum = k => DATA.monthly.reduce((a,m)=>a+m[k],0);
+  tb.innerHTML = rows + `<tr class="total">
+    <td>합계</td><td>${fmt(sum('res'))}</td><td>${fmt(sum('gmv'))}</td><td>${fmt(Math.round(sum('gmv')/sum('res')))}</td><td>${fmt(sum('visitors'))}</td>
+    <td>${fmt(sum('new'))}</td><td>${fmt(sum('ret'))}</td><td>${fmt(sum('vip'))}</td>
+    <td>${fmt(sum('nv_cnt'))}</td><td>${fmt(sum('nv_amt'))}</td>
+    <td>${fmt(sum('tq_cnt'))}</td><td>${fmt(sum('tq_amt'))}</td>
+    <td>${fmt(sum('hp_cnt'))}</td><td>${fmt(sum('hp_amt'))}</td></tr>`;
+  const st = document.getElementById('shinRows');
+  const maxS = Math.max(...DATA.shin.map(s=>s[1]));
+  st.innerHTML = DATA.shin.map(s => `<tr><td>${s[0]}</td><td>${fmt(s[1])}</td><td>${fmt(s[2])}</td></tr>`).join('')
+    + `<tr class="total"><td>합계</td><td>${fmt(DATA.shin.reduce((a,s)=>a+s[1],0))}</td><td>${fmt(DATA.shin.reduce((a,s)=>a+s[2],0))}</td></tr>`;
+}
+
+/* ---------- site_res_cnt table ---------- */
+function buildSiteTable(){
+  const tb = document.getElementById('siteRows');
+  const dim = {'2025-12':31,'2026-01':31,'2026-02':28,'2026-03':31,'2026-04':30,'2026-05':31,'2026-06':30,'2026-07':31,'2026-08':31,'2026-09':30,'2026-10':31,'2026-11':30,'2026-12':31};
+  tb.innerHTML = DATA.site_rows.map(r => `<tr>
+    <td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3],1)}%</td><td>${fmt(r[4])}</td><td>${fmt(r[1]/dim[r[0]],1)}</td></tr>`).join('')
+    + `<tr class="total"><td>합계</td><td>43,834</td><td>5,322</td><td>12.1%</td><td>1,863</td><td>${fmt(43834/396,1)}</td></tr>`;
+}
+
+/* ---------- channel ---------- */
+function buildChannel(){
+  const t = DATA.monthly.reduce((a,m)=>({res:a.res+m.res, gmv:a.gmv+m.gmv, nv_cnt:a.nv_cnt+m.nv_cnt, nv_amt:a.nv_amt+m.nv_amt, tq_cnt:a.tq_cnt+m.tq_cnt, tq_amt:a.tq_amt+m.tq_amt, hp_cnt:a.hp_cnt+m.hp_cnt, hp_amt:a.hp_amt+m.hp_amt}), {res:0,gmv:0,nv_cnt:0,nv_amt:0,tq_cnt:0,tq_amt:0,hp_cnt:0,hp_amt:0});
+  const ch = [
+    {name:'네이버', cnt:t.nv_cnt, amt:t.nv_amt, color:'var(--forest)', hex:'#1B6B4A'},
+    {name:'땡큐캠핑', cnt:t.tq_cnt, amt:t.tq_amt, color:'var(--ochre)', hex:'#C87D20'},
+    {name:'홈페이지', cnt:t.hp_cnt, amt:t.hp_amt, color:'var(--slate)', hex:'#9BA39E'}
+  ];
+  document.getElementById('channelCards').innerHTML = ch.map(c => `
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px">
+        <div style="font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c.color};margin-right:6px"></span>${c.name}</div>
+        <div class="mid" style="color:${c.color}">${pct(c.cnt, t.res)}%</div>
+      </div>
+      <div class="hb-track" style="height:12px;margin-top:6px"><div class="hb-fill" style="--w:${(c.cnt/t.res*100).toFixed(1)}%; background:${c.color}"></div></div>
+      <div class="small" style="margin-top:6px">예약 <b>${fmt(c.cnt)}건</b> · 매출 ${fmt(c.amt)}원 (${pct(c.amt,t.gmv)}%) · 건당 ${fmt(Math.round(c.amt/c.cnt))}원</div>
+    </div>`).join('');
+  const cb = document.getElementById('channelBars');
+  cb.innerHTML = ch.map(c => {
+    const w = (c.cnt/t.res*100).toFixed(1);
+    const d = `<div class="hb-row" data-tip="${c.name}: ${fmt(c.cnt)}건 (${fmt(c.amt)}원)"><div class="hb-lab">${c.name}</div><div class="hb-track"><div class="hb-fill" style="--w:${w}%; background:${c.color}"></div></div><div class="hb-val">${fmt(c.cnt)}건<small>${w}%</small></div></div>`;
+    return d;
+  }).join('');
+  cb.querySelectorAll('.hb-row').forEach(el => bindTip(el, el.dataset.tip));
+  animateDonut(document.getElementById('donutChannel'), ch.map(c => ({
+    name: c.name, v: c.cnt/t.res, color: c.hex,
+    tip: `${c.name}: ${pct(c.cnt,t.res)}% (${fmt(c.cnt)}건 · ${fmt(c.amt)}원)`
+  })));
+}
+
+/* ---------- hbars helper ---------- */
+function makeHBars(containerId, items){
+  const box = document.getElementById(containerId);
+  box.innerHTML = items.map((it,i) => `
+    <div class="hb-row" data-tip="${it.tip || it.label}">
+      <div class="hb-lab">${it.label}</div>
+      <div class="hb-track"><div class="hb-fill" style="--w:${it.w}%; background:${it.color}; --d:${(i*0.05).toFixed(2)}s"></div></div>
+      <div class="hb-val">${it.val}</div>
+    </div>`).join('');
+  box.querySelectorAll('.hb-row').forEach(el => bindTip(el, el.dataset.tip));
+}
+
+/* ---------- vbars helper ---------- */
+function makeVBars(containerId, items, opt){
+  const box = document.getElementById(containerId);
+  const max = opt.max || Math.max(...items.map(i=>i.v));
+  const cols = items.map((it,i) => {
+    const lab = (it.labelTop !== undefined && it.labelTop !== '') ? `<div class="vlabel">${it.labelTop}</div>` : '';
+    return `
+    <div class="vcol" data-tip="${it.tip || ''}">
+      ${lab}
+      <div class="stack" style="--h:${(it.v/max*100).toFixed(2)}%; --d:${(i*0.025).toFixed(2)}s; background:${it.color||'var(--forest)'}; ${opt.borderRadius?'border-radius:3px 3px 0 0;':''}"></div>
+    </div>`;
+  }).join('');
+  const xl = (opt.xlabels||[]).map(l => `<div>${l}</div>`).join('');
+  box.innerHTML = `<div class="vchart" style="height:${opt.height||240}px">${cols}</div><div class="xaxis">${xl}</div>`;
+  box.querySelectorAll('.vcol').forEach(el => bindTip(el, el.dataset.tip));
+}
+
+/* ---------- 05: monthly customer mix ---------- */
+function buildCustMonthly(){
+  const c = document.getElementById('chartCustMonthly');
+  const cols = DATA.monthly.map((m,i) => {
+    const t = m.visitors;
+    const tip = `<b>${m.ym}</b> · 캠퍼 ${fmt(t)}명<br/>신규 ${fmt(m.new)}명 (${pct(m.new,t)}%)<br/>재방문 ${fmt(m.ret)}명 (${pct(m.ret,t)}%)<br/>VIP ${fmt(m.vip)}명 (${pct(m.vip,t)}%)`;
+    return `<div class="vcol" data-tip="${tip}">
+      <div class="stack" style="--h:100%; --d:${(i*0.04).toFixed(2)}s">
+        <div class="seg" style="flex-grow:${m.new}; background:var(--slate)"></div>
+        <div class="seg" style="flex-grow:${m.ret}; background:var(--forest-m)"></div>
+        <div class="seg" style="flex-grow:${m.vip}; background:var(--forest)"></div>
+      </div>
+    </div>`;
+  }).join('');
+  const labels = DATA.monthly.map((m,i)=>`<div>${i===0?'25.12':m.ym.slice(5)+'월'}</div>`).join('');
+  c.innerHTML = `<div class="vchart" style="height:230px">${cols}</div><div class="xaxis">${labels}</div>`;
+  c.querySelectorAll('.vcol').forEach(el => bindTip(el, el.dataset.tip));
+}
+
+/* ---------- 06 charts ---------- */
+function buildHours(){
+  const hours = DATA.sample.hours;
+  const items = Array.from({length:24}, (_,h) => {
+    const v = hours[String(h)] || 0;
+    return {v, color: (h>=19&&h<=23)?'var(--ochre)': (h>=9&&h<=18?'var(--forest)':'var(--slate)'), tip:`${h}시 · ${v}건 (${pct(v,371)}%)`};
+  });
+  items.forEach(it => { it.labelTop = it.v ? String(it.v) : ''; });
+  makeVBars('chartHours', items, {height:220, xlabels:Array.from({length:24},(_,h)=> (h%3===0? String(h) : ''))});
+}
+function buildLead(){
+  const bins = DATA.sample.lead_bins;
+  const order = ['0(D-day)','1','2-3','4-7','8-14','15-30','31-60','61+'];
+  const items = order.map((k,i) => ({v: bins[k]||0, color: i===0?'var(--ochre)': (i<=1?'var(--ochre)': (i<=3?'var(--slate)':'var(--forest)')), tip:`리드타임 ${k}일 · ${bins[k]}건 (${pct(bins[k],371)}%)`}));
+  items.forEach(it => { it.labelTop = String(it.v); });
+  makeVBars('chartLead', items, {height:220, xlabels:order.map(k=>k==='0(D-day)'?'D-day':k+'일')});
+}
+function buildStayWd(){
+  const s = DATA.sample.stay_wd2;
+  const order = ['토','일','금','월','화','수','목'];
+  makeHBars('stayWd', order.map((k,i)=>({label:k+'요일', w:(s[k]/371*100).toFixed(1), val:`${fmt(s[k])}건<small>${(s[k]/371*100).toFixed(1)}%</small>`, color:i===0?'var(--forest)':(i<=2?'var(--forest-m)':'var(--slate)'), tip:`${k}요일 입실 · ${fmt(s[k])}건 (${(s[k]/371*100).toFixed(1)}%)`})));
+}
+function buildZone(){
+  const z = DATA.sample.zone; const d = DATA.sample.zone_detail;
+  const items = [
+    {label:'오토캠핑존', n:z['오토캠핑존'], tip:''},
+    {label:'돈키호테 글램핑', n:z['돈키호테 글램핑']},
+    {label:'펜션', n:z['펜션']},
+    {label:'스페셜 글램핑', n:z['스페셜 글램핑']}
+  ];
+  makeHBars('zoneBars', items.map((it,i)=>({label:it.label, w:(it.n/371*100).toFixed(1), val:`${fmt(it.n)}건<small>${(it.n/371*100).toFixed(1)}%</small>`, color:i===0?'var(--forest)':(i<3?'var(--ochre)':'var(--slate)'), tip:`${it.label} · ${fmt(it.n)}건 (${(it.n/371*100).toFixed(1)}%)${i===0?` — 일반 ${d['오토캠핑존']} + 1박 우선 ${d['오토캠핑존 (1박 우선 예약)']}`:''}`})));
+}
+function buildNights(){
+  const n = DATA.sample.nights;
+  const order = ['1박','2박','3박','4박'];
+  makeHBars('nightBars', order.map((k,i)=>({label:k, w:(n[k]/371*100).toFixed(1), val:`${fmt(n[k])}건<small>${(n[k]/371*100).toFixed(1)}%</small>`, color:i===0?'var(--forest)':(i===1?'var(--ochre)':'var(--slate)'), tip:`${k} · ${fmt(n[k])}건 (${(n[k]/371*100).toFixed(1)}%)`})));
+}
+function buildSampleChannel(){
+  const ch = DATA.sample.channel2, cch = DATA.sample.channel_completed2, xch = DATA.sample.channel_cancelled2;
+  makeHBars('sampleChannelBars', Object.keys(ch).map((k,i)=>({label:k, w:(ch[k]/371*100).toFixed(1), val:`${fmt(ch[k])}건<small>${(ch[k]/371*100).toFixed(1)}%</small>`, color:k==='네이버'?'var(--forest)':(k==='땡큐캠핑'?'var(--ochre)':'var(--slate)'), tip:`${k} · ${fmt(ch[k])}건 (${(ch[k]/371*100).toFixed(1)}%)`})));
+  document.getElementById('sampleChannelStatus').innerHTML = Object.keys(ch).map(k => `<tr><td>${k}</td><td>${fmt(ch[k])}</td><td>${fmt(cch[k]||0)}</td><td>${fmt(xch[k]||0)}</td><td>${(xch[k]/ch[k]*100).toFixed(1)}%</td></tr>`).join('');
+}
+function buildPocheon(){
+  const items = [
+    {label:'포천 유식물원', n:181, tip:'포천 유식물원 캠핑장 · 181건 · 13,708,000원 · 건당 75,735원'},
+    {label:'포천계곡캠핑장', n:12, tip:'포천계곡캠핑장 · 12건 · 160,000원 · 건당 13,333원 (환불 등 이상치 주의)'},
+    {label:'포천 다호캠핑장', n:9, tip:'포천 다호캠핑장 · 9건 · 1,750,000원 · 건당 194,444원'},
+    {label:'더 클래식IN포천', n:9, tip:'더 클래식IN포천 · 9건 · 1,454,000원 · 건당 161,556원'},
+    {label:'포천 롯지 카라반', n:1, tip:'포천 롯지 카라반 캠핑장 · 1건 · 149,000원'},
+    {label:'클럽레스피아 백운', n:1, tip:'클럽레스피아 in 포천백운 · 1건 · 128,000원'}
+  ];
+  makeHBars('pocheonBars', items.map((it,i)=>({label:it.label, w:(it.n/181*100).toFixed(1), val:`${it.n}건`, color:i===0?'var(--forest)':'var(--slate)', tip:it.tip})));
+}
+
+/* ---------- 07 charts ---------- */
+function buildDays(){
+  const per = DATA.sample.per_day2;
+  const max = Math.max(...per.map(p=>p.n));
+  const cols = per.map((p,i) => `
+    <div class="vcol" data-tip="${p.d} (${p.wd})${p.open?' · 오픈일':''} · ${p.n}건">
+      <div class="vlabel">${p.n}</div>
+      <div class="stack" style="--h:${(p.n/max*100).toFixed(2)}%; --d:${(i*0.03).toFixed(2)}s; background:${p.open?'var(--ochre)':'var(--slate)'}"></div>
+    </div>`).join('');
+  const labels = per.map(p => `<div>${p.d.slice(5).replace('-','.')}</div>`).join('');
+  document.getElementById('chartDays').innerHTML = `<div class="vchart" style="height:210px">${cols}</div><div class="xaxis">${labels}</div>`;
+  document.querySelectorAll('#chartDays .vcol').forEach(el => bindTip(el, el.dataset.tip));
+}
+function buildZoneMonth(){
+  const rows = [
+    ['2026-05', [['오토캠핑',427,34860000],['글램핑',112,16207000],['펜션',63,9835000]], 602, 60902000],
+    ['2026-10', [['오토캠핑',440,35835000],['글램핑',77,11247000],['펜션',48,7685000]], 565, 54767000],
+    ['2026-11', [['오토캠핑',137,9980000],['글램핑',13,1727000],['펜션',9,1220000]], 159, 12927000]
+  ];
+  const html = rows.map(([ym, arr, tr, tg], ri) => arr.map(([name,cnt,amt], i) => `<tr class="${i===0?'hl':''}">
+    ${i===0?`<td rowspan="4"><b>${ym}</b></td>`:''}
+    <td>${name}</td><td>${fmt(cnt)}</td><td>${pct(cnt,tr)}%</td><td>${fmt(amt)}</td><td>${pct(amt,tg)}%</td><td>${fmt(Math.round(amt/cnt))}</td></tr>`).join('') + `<tr><td><b>${ym} 전체</b></td><td>${fmt(tr)}</td><td>100%</td><td>${fmt(tg)}</td><td>100%</td><td>${fmt(Math.round(tg/tr))}</td></tr>`).join('');
+  document.getElementById('zoneMonthRows').innerHTML = html;
+}
+
+/* ---------- 07-3 simulation ---------- */
+function setupSim(){
+  const range = document.getElementById('tqRange');
+  const BASE = {cnt:412, rev:40379000, fee:605685};
+  const TOTAL = 3314, AVG = 92487, HOME = 4.6;
+  const table = document.getElementById('simTable');
+  table.innerHTML = [15,20,30,40].map(p => {
+    const cnt = Math.round(TOTAL*p/100), rev = cnt*AVG, fee = Math.round(rev*0.015);
+    return `<tr><td>${p}%</td><td>${fmt(cnt)}건</td><td>${fmt(rev)}</td><td>${fmt(fee)}</td><td>+${fmt(cnt-BASE.cnt)}</td><td>+${fmt(rev-BASE.rev)}</td><td>+${fmt(fee-BASE.fee)}</td></tr>`;
+  }).join('');
+  function update(){
+    const p = parseFloat(range.value);
+    document.getElementById('tqPct').textContent = p.toFixed(1);
+    const cnt = Math.round(TOTAL*p/100), rev = cnt*AVG, fee = Math.round(rev*0.015);
+    const isBase = Math.abs(p - 12.4) < 0.05;
+    document.getElementById('simCnt').textContent = fmt(isBase?BASE.cnt:cnt) + ' 건';
+    document.getElementById('simRev').textContent = fmt(isBase?BASE.rev:rev) + ' 원';
+    document.getElementById('simFee').textContent = fmt(isBase?BASE.fee:fee) + ' 원';
+    document.getElementById('simCntDelta').textContent = isBase ? '현재 기준' : `현재 412건 대비 +${fmt(cnt-BASE.cnt)}건`;
+    document.getElementById('simRevDelta').textContent = isBase ? '현재 기준' : `현재 대비 +${fmt(rev-BASE.rev)}원`;
+    document.getElementById('simFeeDelta').textContent = isBase ? '현재 기준' : `현재 대비 +${fmt(fee-BASE.fee)}원`;
+    const nv = 95.4 - p;
+    document.getElementById('simNaver').textContent = nv.toFixed(1) + '%';
+    document.getElementById('mixNaver').style.width = nv + '%';
+    document.getElementById('mixTq').style.width = p + '%';
+    document.getElementById('mixHome').style.width = HOME + '%';
+    document.getElementById('mixNaver').textContent = '네이버 ' + nv.toFixed(1) + '%';
+    document.getElementById('mixTq').textContent = '땡큐 ' + p.toFixed(1) + '%';
+    document.getElementById('mixHome').textContent = HOME + '%';
+    document.querySelectorAll('#tqQuick button').forEach(b => b.classList.toggle('on', Math.abs(parseFloat(b.dataset.p) - p) < 0.05));
+  }
+  range.addEventListener('input', update);
+  document.querySelectorAll('#tqQuick button').forEach(b => b.addEventListener('click', () => { range.value = b.dataset.p; update(); }));
+  update();
+}
+
+/* ---------- debug: mismatch guard ---------- */
+function validateTotals(){
+  const s = k => DATA.monthly.reduce((a,m)=>a+m[k],0);
+  console.assert(s('res')===3314, 'res total');
+  console.assert(s('gmv')===306503001, 'gmv total');
+  console.assert(s('nv_cnt')+s('tq_cnt')+s('hp_cnt')===3314, 'channel total');
+}
+
+/* ---------- build all ---------- */
+buildMonthly();
+buildMonthTable();
+buildSiteTable();
+buildChannel();
+buildCustMonthly();
+buildHours();
+buildLead();
+buildStayWd();
+buildZone();
+buildNights();
+buildSampleChannel();
+buildPocheon();
+buildDays();
+buildZoneMonth();
+setupSim();
+validateTotals();
+
+/* ---------- reveal / observer ---------- */
+const secObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add('in');
+    en.target.querySelectorAll('[data-target]').forEach(el => { if (!el.dataset.done) { el.dataset.done = '1'; countUp(el); } });
+    secObserver.unobserve(en.target);
+  });
+}, {threshold: 0.12});
+document.querySelectorAll('.sec, footer').forEach(s => secObserver.observe(s));
+
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); revealObserver.unobserve(en.target); }
+  });
+}, {threshold: 0.1, rootMargin: '0px 0px -6% 0px'});
+document.querySelectorAll('[data-reveal]').forEach(el => revealObserver.observe(el));
+
+/* donut on section s03 in view */
+document.querySelectorAll('.donut').forEach(d => {
+  const ob = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { /* animation already triggered via build; re-run for in-view */ ob.unobserve(e.target); }
+  }), {threshold: .3});
+  ob.observe(d);
+});
+
+/* ---------- nav active + progress ---------- */
+const secs = [...document.querySelectorAll('section.sec')];
+const links = [...document.querySelectorAll('.navlink')];
+function onScroll(){
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  const p = max > 0 ? Math.min(100, Math.max(0, h.scrollTop / max * 100)) : 0;
+  document.getElementById('progressBar').style.width = p + '%';
+  const y = h.scrollTop + 140;
+  let cur = secs[0];
+  for (const s of secs) if (s.offsetTop <= y) cur = s;
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+}
+document.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* counters in hero before observer triggers visually */
+setTimeout(() => {
+  document.querySelectorAll('.hero [data-target]').forEach(el => { if (!el.dataset.done) { el.dataset.done = '1'; countUp(el); } });
+}, 150);
+</script>
+</body>
+</html>
